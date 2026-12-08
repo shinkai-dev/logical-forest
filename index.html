@@ -105,6 +105,7 @@ button{min-height:36px;cursor:pointer}
   opacity:1;transition:opacity .15s;z-index:3;
 }
 .node-add{right:-15px;top:50%;transform:translateY(-50%)}
+.node.has-children .node-add{top:-2px;transform:none}
 .node-toggle{right:-15px;bottom:-13px;font-size:13px;color:var(--muted)}
 .node:hover .node-add,.node.selected .node-add,
 .node:hover .node-toggle,.node.selected .node-toggle,
@@ -643,6 +644,9 @@ body.app-mode{overflow:hidden}
 var MAX_NODES = 100, NODE_W = 212, GAP_X = 76, GAP_Y = 18;
 var uidCounter = 0;
 function uid(){ uidCounter += 1; return "n" + Date.now().toString(36) + uidCounter.toString(36); }
+/* IDs arriving from imported JSON or storage are embedded in HTML
+   attributes, so only accept the shape uid() (and UUIDs) produce. */
+function isValidId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id); }
 function mkNode(parentId, order, text, mece){
   return { id: uid(), parentId: parentId, order: order, text: text, collapsed: false,
            mece: mece ? { noGaps:!!mece.noGaps, noOverlap:!!mece.noOverlap, memo:mece.memo || "" }
@@ -756,7 +760,17 @@ function pushHistory(){
   redoStack = [];
   scheduleAutosave();
 }
+/* Undo/redo while a panel field is focused: blur it first, so its
+   blur handler records the in-progress edit in history and the
+   field stops being exempt from re-rendering. Without this the
+   field kept showing pre-undo text, and its later blur pushed a
+   stale snapshot that corrupted the history. */
+function blurActiveField(){
+  var ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) ae.blur();
+}
 function undo(){
+  blurActiveField();
   if (!undoStack.length) return;
   redoStack.push(snapshot());
   restore(undoStack.pop());
@@ -764,6 +778,7 @@ function undo(){
   toast("元に戻しました");
 }
 function redo(){
+  blurActiveField();
   if (!redoStack.length) return;
   undoStack.push(snapshot());
   restore(redoStack.pop());
@@ -996,7 +1011,7 @@ function recordsFromSaved(saved){
   var records = [];
   (saved || []).forEach(function(data){
     var restored = data && normalizeTreeData(data, "無題のツリー");
-    if (restored && typeof data.id === "string" && data.id){
+    if (restored && isValidId(data.id)){
       records.push({ id: data.id, title: restored.title, nodes: restored.nodes,
                      selectedId: restored.selectedId,
                      updatedAt: data.updatedAt || new Date().toISOString(), persisted: true });
@@ -1175,18 +1190,21 @@ function textHeight(text, isRoot){
   }
   return Math.max(52, Math.min(150, lines * 21 + 30));
 }
-function needsMeta(node){
+function needsMeta(node, forExport){
+  // The exported image carries no MECE pill, so it must not
+  // reserve the pill's height either.
+  if (forExport) return false;
   var kids = childrenOf(node.id);
   return kids.length > 0 && (!(node.mece.noGaps && node.mece.noOverlap) || node.collapsed);
 }
-function ownHeight(node){
-  return textHeight(node.text, node.parentId === null) + (needsMeta(node) ? 28 : 0);
+function ownHeight(node, forExport){
+  return textHeight(node.text, node.parentId === null) + (needsMeta(node, forExport) ? 28 : 0);
 }
-function computeLayout(){
+function computeLayout(forExport){
   layout = {};
   var root = rootNode(); if (!root) return;
   function subtreeH(node){
-    var own = ownHeight(node);
+    var own = ownHeight(node, forExport);
     var kids = node.collapsed ? [] : childrenOf(node.id);
     if (!kids.length) return own;
     var sum = 0;
@@ -1194,7 +1212,7 @@ function computeLayout(){
     return Math.max(own, sum);
   }
   function place(node, depth, top){
-    var own = ownHeight(node);
+    var own = ownHeight(node, forExport);
     var total = subtreeH(node);
     layout[node.id] = { x: depth * (NODE_W + GAP_X), y: top + (total - own) / 2, h: own, depth: depth };
     var kids = node.collapsed ? [] : childrenOf(node.id);
@@ -1220,6 +1238,12 @@ function esc(s){
   });
 }
 function render(){
+  // Rebuilding the nodes would drop keyboard focus to <body> and
+  // strand the node shortcuts, which only apply while a node is
+  // focused, so remember the focused node and restore it below.
+  var ae = document.activeElement;
+  var focusedNodeId = ae && ae.classList && ae.classList.contains("node")
+    ? ae.getAttribute("data-id") : null;
   computeLayout();
   var root = rootNode();
   var html = '<svg class="edges" width="' + bounds.w + '" height="' + bounds.h + '" aria-hidden="true">';
@@ -1236,8 +1260,8 @@ function render(){
     var isRoot = n.parentId === null;
     var meceNg = kids.length > 0 && !(n.mece.noGaps && n.mece.noOverlap);
     var hiddenCount = n.collapsed ? descendantsOf(n.id).length : 0;
-    html += '<div class="node' + (isRoot ? " root" : "") + (n.id === state.selectedId ? " selected" : "") + '"'
-      + ' data-id="' + n.id + '" role="treeitem" tabindex="0"'
+    html += '<div class="node' + (isRoot ? " root" : "") + (kids.length ? " has-children" : "") + (n.id === state.selectedId ? " selected" : "") + '"'
+      + ' data-id="' + esc(n.id) + '" role="treeitem" tabindex="0"'
       + ' aria-selected="' + (n.id === state.selectedId) + '"'
       + (kids.length ? ' aria-expanded="' + (!n.collapsed) + '"' : "")
       + ' aria-label="' + esc(n.text || "無題") + (meceNg ? "、MECE未確認" : "") + '"'
@@ -1250,9 +1274,9 @@ function render(){
       html += "</div>";
     }
     if (state.nodes.length < MAX_NODES)
-      html += '<button class="node-add" type="button" data-add="' + n.id + '" aria-label="子を追加" title="子を追加">+</button>';
+      html += '<button class="node-add" type="button" data-add="' + esc(n.id) + '" aria-label="子を追加" title="子を追加">+</button>';
     if (kids.length)
-      html += '<button class="node-toggle" type="button" data-toggle="' + n.id + '" aria-label="'
+      html += '<button class="node-toggle" type="button" data-toggle="' + esc(n.id) + '" aria-label="'
         + (n.collapsed ? "展開する" : "折りたたむ") + '" title="' + (n.collapsed ? "展開" : "折りたたむ") + '">'
         + (n.collapsed ? "›" : "‹") + "</button>";
     html += "</div>";
@@ -1264,6 +1288,11 @@ function render(){
   renderPanel();
   renderToolbar();
   renderTreeList();
+  if (focusedNodeId){
+    var focusEl = world.querySelector('[data-id="' + CSS.escape(state.selectedId) + '"]')
+      || world.querySelector('[data-id="' + CSS.escape(focusedNodeId) + '"]');
+    if (focusEl) focusEl.focus({ preventScroll:true });
+  }
 }
 function applyView(){
   world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.zoom + ")";
@@ -1370,8 +1399,10 @@ function setZoom(z, cx, cy){
 
 /* ================= mutations ================= */
 function select(id, center){
-  state.selectedId = id;
-  render();
+  if (id !== state.selectedId){
+    state.selectedId = id;
+    render();
+  }
   if (center) centerOn(id);
 }
 function addChild(parentId){
@@ -1474,6 +1505,7 @@ function startInlineEdit(id, selectAll){
   if (selectAll) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
   ta.addEventListener("keydown", function(e){
     e.stopPropagation();
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); endInlineEdit(true); }
     else if (e.key === "Escape"){ e.preventDefault(); endInlineEdit(false); }
   });
@@ -1492,7 +1524,7 @@ function endInlineEdit(commit){
   }
   if (ta) ta.remove();
   render();
-  var el = world.querySelector('[data-id="' + id + '"]');
+  var el = world.querySelector('[data-id="' + CSS.escape(id) + '"]');
   if (el && document.activeElement === document.body) el.focus({ preventScroll: true });
 }
 
@@ -1501,6 +1533,10 @@ var drag = null;   // {type:'pan'|'node', ...}
 canvasWrap.addEventListener("pointerdown", function(e){
   if (e.button !== undefined && e.button !== 0) return;
   if (e.target.closest(".inline-editor")) return;
+  // Commit any inline edit first: the + and collapse buttons
+  // re-render, and removing the editor element does not fire
+  // blur, so the typed text would otherwise be lost.
+  if (editingId) endInlineEdit(true);
   var addBtn = e.target.closest("[data-add]");
   var toggleBtn = e.target.closest("[data-toggle]");
   if (addBtn){ e.stopPropagation(); addChild(addBtn.getAttribute("data-add")); return; }
@@ -1529,7 +1565,7 @@ canvasWrap.addEventListener("pointermove", function(e){
     if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
     if (!node || node.parentId === null){ drag = null; return; }  // root cannot move
     drag.active = true;
-    var src = world.querySelector('[data-id="' + drag.id + '"]');
+    var src = world.querySelector('[data-id="' + CSS.escape(drag.id) + '"]');
     if (src) src.classList.add("drag-source");
     drag.ghost = document.createElement("div");
     drag.ghost.className = "drag-ghost";
@@ -1547,7 +1583,7 @@ canvasWrap.addEventListener("pointermove", function(e){
     el.classList.remove("drop-child", "drop-before", "drop-after");
   });
   if (drag.target){
-    var el = world.querySelector('[data-id="' + drag.target.id + '"]');
+    var el = world.querySelector('[data-id="' + CSS.escape(drag.target.id) + '"]');
     if (el) el.classList.add("drop-" + drag.target.mode);
     var t = nodeById(drag.target.id);
     drag.hint.textContent = drag.target.mode === "child"
@@ -1608,15 +1644,25 @@ function endDrag(e, cancelled){
       if (d.hint) d.hint.remove();
       if (!cancelled && d.target) applyDrop(d.id, d.target);
       else render();
+      var droppedEl = world.querySelector('[data-id="' + CSS.escape(d.id) + '"]');
+      if (droppedEl) droppedEl.focus({ preventScroll:true });
     } else if (!cancelled){
       select(d.id);
+      var clickedEl = world.querySelector('[data-id="' + CSS.escape(d.id) + '"]');
+      if (clickedEl) clickedEl.focus({ preventScroll:true });
     }
   }
 }
 canvasWrap.addEventListener("pointerup", function(e){ endDrag(e, false); });
 canvasWrap.addEventListener("pointercancel", function(e){ endDrag(e, true); });
 canvasWrap.addEventListener("dblclick", function(e){
+  if (e.target.closest("[data-add],[data-toggle]")) return;
   var nodeEl = e.target.closest(".node");
+  if (!nodeEl){
+    /* pointer capture retargets dblclick to canvasWrap, so hit-test by position */
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    if (hit && !hit.closest("[data-add],[data-toggle]")) nodeEl = hit.closest(".node");
+  }
   if (nodeEl){ select(nodeEl.getAttribute("data-id")); startInlineEdit(nodeEl.getAttribute("data-id"), true); }
 });
 canvasWrap.addEventListener("wheel", function(e){
@@ -1634,13 +1680,22 @@ document.addEventListener("keydown", function(e){
   if (mod && e.key.toLowerCase() === "z"){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === "y"){ e.preventDefault(); redo(); return; }
   if (typing || !$("modalBack").hidden) return;
+  if (e.key === "?"){ openHelp(); return; }
+  // Node shortcuts apply only while a node itself is focused.
+  // Otherwise Tab, Enter, Space and the arrow keys must keep
+  // their native meaning on buttons, links and the tree list.
+  var ae = document.activeElement;
+  if (!ae || !ae.classList || !ae.classList.contains("node")) return;
+  // Focus can reach a node by Tabbing from the sidebar without
+  // selecting it; align selection so the shortcut acts on it.
+  var focused = nodeById(ae.getAttribute("data-id"));
+  if (focused && focused.id !== state.selectedId) select(focused.id);
   var n = selected(); if (!n) return;
   if (e.key === "Enter" && e.shiftKey){ e.preventDefault(); addSibling(n.id); }
   else if (e.key === "Enter" || e.key === "F2"){ e.preventDefault(); startInlineEdit(n.id, true); }
   else if (e.key === "Tab"){ e.preventDefault(); addChild(n.id); }
   else if (e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); deleteNode(n.id); }
   else if (e.key === " "){ e.preventDefault(); toggleCollapse(n.id); }
-  else if (e.key === "?"){ openHelp(); }
   else if (e.key.indexOf("Arrow") === 0){
     e.preventDefault();
     var next = null;
@@ -1654,7 +1709,7 @@ document.addEventListener("keydown", function(e){
     }
     if (next){
       select(next.id);
-      var el = world.querySelector('[data-id="' + next.id + '"]');
+      var el = world.querySelector('[data-id="' + CSS.escape(next.id) + '"]');
       if (el) el.focus({ preventScroll:true });
     }
   }
@@ -1694,7 +1749,7 @@ function exportPng(theme, onDone){
     : { bg:"#ffffff", title:"#0a1f3d", edge:"#6d89ad",
         node:"#ffffff", nodeLine:"#a9c2e2", nodeText:"#0a1f3d",
         root:"#174a8f", rootLine:"#174a8f", rootText:"#ffffff" };
-  computeLayout();
+  computeLayout(true);
   var pad = 44, titleH = 52;
   var W = bounds.w + pad * 2, H = bounds.h + pad * 2 + titleH;
   var scale = 2;
@@ -1729,9 +1784,11 @@ function exportPng(theme, onDone){
     ctx.fillStyle = isRoot ? palette.rootText : palette.nodeText;
     ctx.font = (isRoot ? "700 15.5px" : "600 14.5px") + ' system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
     var lines = wrapText(ctx, n.text, NODE_W - 24);
-    var startY = pos.y + (pos.h - (needsMeta(n) ? 28 : 0))/2 - (lines.length - 1) * 10.5 + 5;
+    var startY = pos.y + pos.h/2 - (lines.length - 1) * 10.5 + 5;
     lines.forEach(function(line, i){ ctx.fillText(line, pos.x + 12, startY + i * 21); });
   });
+  // Restore the on-screen layout, which reserves room for the pill.
+  computeLayout();
   canvas.toBlob(function(blob){
     if (!blob){
       toast("画像の作成に失敗しました");
@@ -1785,7 +1842,7 @@ function normalizeTreeData(data, fallbackTitle){
   if (data.nodes.length > MAX_NODES) return null;
   var ids = {}, roots = 0, ok = true;
   data.nodes.forEach(function(n){
-    if (!n || typeof n.id !== "string" || !n.id || ids[n.id]) ok = false;
+    if (!n || !isValidId(n.id) || ids[n.id]) ok = false;
     else ids[n.id] = true;
     if (n && n.parentId === null) roots++;
   });
@@ -1993,6 +2050,7 @@ function persistMeta(){
   });
 }
 function switchTree(id){
+  if (pendingSave) flushAutosave(); // save the outgoing tree first
   if (id === activeTreeId) return;
   var rec = null;
   trees.forEach(function(t){ if (t.id===id) rec = t; });
@@ -2004,6 +2062,7 @@ function switchTree(id){
   render(); fitView(); persistMeta();
 }
 function addTree(newState, persist){
+  if (pendingSave) flushAutosave(); // save the outgoing tree first
   if (trees.length >= MAX_TREES){
     toast("ツリーは最大" + MAX_TREES + "つまでです。不要なツリーを削除してください");
     return null;
@@ -2061,6 +2120,7 @@ function duplicateTree(id){
   if (addTree(copyState, true)) toast("ツリーを複製しました");
 }
 function deleteTree(id){
+  if (pendingSave) flushAutosave(); // settle the pending save before any deletion
   var rec = null;
   trees.forEach(function(t){ if (t.id===id) rec = t; });
   if (!rec) return;
@@ -2188,17 +2248,17 @@ function renderTreeList(){
     var title = isActive ? state.title : t.title;
     var count = isActive ? state.nodes.length : t.nodes.length;
     var titleHtml = isRenaming
-      ? '<input class="tree-item-title-input" type="text" maxlength="80" data-rename-input="' + t.id + '"'
+      ? '<input class="tree-item-title-input" type="text" maxlength="80" data-rename-input="' + esc(t.id) + '"'
         + ' value="' + esc(title) + '" aria-label="ツリーのタイトル" placeholder="ツリーのタイトル">'
       : '<span class="tree-item-title" title="ダブルクリックでもタイトルを変更できます">'
         + esc(title || "無題のツリー") + "</span>";
     var actionsHtml = isRenaming
-      ? '<button type="button" data-rename-save="' + t.id + '">保存</button>'
-        + '<button type="button" data-rename-cancel="' + t.id + '">キャンセル</button>'
-      : '<button type="button" data-rename="' + t.id + '">名前を変更</button>'
-        + '<button type="button" data-dup="' + t.id + '">複製</button>'
-        + '<button type="button" class="del" data-del-tree="' + t.id + '">削除</button>';
-    return '<div class="tree-item' + (isActive ? " active" : "") + '" data-tree="' + t.id + '" role="button" tabindex="0"'
+      ? '<button type="button" data-rename-save="' + esc(t.id) + '">保存</button>'
+        + '<button type="button" data-rename-cancel="' + esc(t.id) + '">キャンセル</button>'
+      : '<button type="button" data-rename="' + esc(t.id) + '">名前を変更</button>'
+        + '<button type="button" data-dup="' + esc(t.id) + '">複製</button>'
+        + '<button type="button" class="del" data-del-tree="' + esc(t.id) + '">削除</button>';
+    return '<div class="tree-item' + (isActive ? " active" : "") + '" data-tree="' + esc(t.id) + '" role="button" tabindex="0"'
       + ' aria-current="' + isActive + '" aria-label="' + esc(title) + 'を開く">'
       + titleHtml
       + '<span class="tree-item-meta"><span>' + count + " ノード</span><span>" + fmtDate(t.updatedAt) + "</span>"
@@ -2216,7 +2276,7 @@ function renderTreeList(){
     });
     el.addEventListener("keydown", function(e){
       if (e.target.closest("button, input")) return;
-      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); switchTree(el.getAttribute("data-tree")); }
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); switchTree(el.getAttribute("data-tree")); }
     });
   });
   list.querySelectorAll("[data-rename]").forEach(function(btn){
