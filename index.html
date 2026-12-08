@@ -1,0 +1,2683 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwYTFlM2MiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiM3ZGI0ZmYiIHN0cm9rZS13aWR0aD0iMy42IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPHBhdGggZD0iTTEzIDMyaDE1Ii8+CiAgICA8cGF0aCBkPSJNMjggMzJjNi0xIDEwLTYgMTUtMTMiLz4KICAgIDxwYXRoIGQ9Ik0yOCAzMmgxOSIvPgogICAgPHBhdGggZD0iTTI4IDMyYzYgMSAxMCA2IDE1IDEzIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjEyIiBjeT0iMzIiIHI9IjQuNCIgZmlsbD0iI2RjZWVmZiIvPgogIDxjaXJjbGUgY3g9IjI4IiBjeT0iMzIiIHI9IjMuNCIgZmlsbD0iI2E4Y2NmZiIvPgogIDxjaXJjbGUgY3g9IjQ1IiBjeT0iMTciIHI9IjMuNiIgZmlsbD0iI2E4Y2NmZiIvPgogIDxjaXJjbGUgY3g9IjQ5IiBjeT0iMzIiIHI9IjMuNiIgZmlsbD0iI2YyYzg3OSIvPgogIDxjaXJjbGUgY3g9IjQ1IiBjeT0iNDciIHI9IjMuNiIgZmlsbD0iI2E4Y2NmZiIvPgo8L3N2Zz4K" type="image/svg+xml">
+<title>Logical Forest | 思考の森</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e0eaf7; --surface:#ffffff; --surface2:#e9f0fa; --ink:#0a1f3d; --muted:#3d5578;
+  --line:#a9c2e2; --accent:#174a8f; --accent-ink:#ffffff; --accent-soft:#d0e2f7;
+  --warn:#b45309; --warn-soft:#fdf0dc; --danger:#b42318; --danger-soft:#fdecea;
+  --dot:#97b4da; --shadow:0 6px 24px rgba(10,31,61,.16); --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#040f1e; --surface:#091b33; --surface2:#0e2748;
+    --ink:#f0f5fd; --muted:#bcd2ee; --line:#2c4e7f; --accent:#a8ccff; --accent-ink:#040f1e;
+    --accent-soft:#14335f; --warn:#fbbf24; --warn-soft:#33270d; --danger:#f87171; --danger-soft:#331512;
+    --dot:#1e3d68; --shadow:0 6px 24px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+  font-size:15px; line-height:1.55; overflow:hidden;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:36px;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100dvh}
+
+/* ---------- toolbar ---------- */
+.toolbar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);z-index:30;
+}
+.title-input{
+  flex:0 1 240px;min-width:140px;min-height:38px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:9px;background:var(--surface2);
+  font-size:17px;font-weight:700;
+}
+.title-input:hover{border-color:var(--muted)}
+.title-input:focus{border-color:var(--accent);background:var(--surface2);outline:none}
+.tb-group{display:flex;align-items:center;gap:4px}
+.tb-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;
+  border:1px solid var(--line);border-radius:9px;background:var(--surface);
+  font-size:13.5px;font-weight:600;white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--surface2);border-color:var(--muted)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn.warn-btn{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.btn.icon-only{padding:6px 9px;min-width:38px;justify-content:center}
+.btn svg{width:16px;height:16px;flex:none}
+.zoom-label{min-width:48px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.node-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spacer{flex:1}
+
+/* ---------- layout ---------- */
+.main{flex:1;display:flex;min-height:0}
+.canvas-wrap{
+  flex:1;position:relative;overflow:hidden;min-width:0;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1.3px,transparent 1.3px);
+  background-size:24px 24px;cursor:grab;
+}
+.canvas-wrap.panning{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.8;opacity:.65}
+
+/* ---------- nodes ---------- */
+.node{
+  position:absolute;width:212px;padding:10px 12px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 2px 10px rgba(4,15,30,.18);cursor:pointer;user-select:none;-webkit-user-select:none;
+  touch-action:none;display:flex;flex-direction:column;justify-content:center;gap:5px;
+}
+.node:hover{border-color:var(--muted)}
+.node.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.node.root{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.node.root.selected{box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.node-text{font-size:14.5px;font-weight:600;line-height:1.45;overflow:hidden;overflow-wrap:anywhere;pointer-events:none}
+.node.root .node-text{font-size:15.5px}
+.node-meta{display:flex;gap:6px;align-items:center;pointer-events:none;min-height:0}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;line-height:1.6;
+}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.pill.hidden-count{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.node.root .pill.hidden-count{background:rgba(255,255,255,.18);color:inherit;border-color:transparent}
+.node-add,.node-toggle{
+  position:absolute;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--accent);
+  font-size:17px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;
+  opacity:1;transition:opacity .15s;z-index:3;
+}
+.node-add{right:-15px;top:50%;transform:translateY(-50%)}
+.node-toggle{right:-15px;bottom:-13px;font-size:13px;color:var(--muted)}
+.node:hover .node-add,.node.selected .node-add,
+.node:hover .node-toggle,.node.selected .node-toggle,
+.node-add:focus-visible,.node-toggle:focus-visible{opacity:1}
+@media (hover:none){.node.selected .node-add,.node.selected .node-toggle{opacity:1}}
+.node.drag-source{opacity:.35}
+.node.drop-child{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.node.drop-before{box-shadow:0 -5px 0 0 var(--accent)}
+.node.drop-after{box-shadow:0 5px 0 0 var(--accent)}
+.drag-ghost{
+  position:fixed;z-index:90;width:212px;padding:10px 12px;pointer-events:none;
+  background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--radius);
+  box-shadow:var(--shadow);font-size:14.5px;font-weight:600;opacity:.95;
+}
+.drop-hint{
+  position:fixed;z-index:91;pointer-events:none;padding:4px 10px;border-radius:999px;
+  background:var(--accent);color:var(--accent-ink);font-size:12.5px;font-weight:700;box-shadow:var(--shadow);
+}
+.inline-editor{
+  position:absolute;z-index:20;width:212px;padding:9px 11px;resize:none;
+  border:2px solid var(--accent);border-radius:var(--radius);background:var(--surface);
+  font-size:14.5px;font-weight:600;line-height:1.45;box-shadow:var(--shadow);
+}
+.canvas-hint{
+  position:absolute;left:12px;bottom:10px;z-index:5;pointer-events:none;
+  font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:4px 9px;opacity:.92;
+}
+
+/* ---------- panel ---------- */
+.panel{
+  width:322px;flex:none;background:var(--surface);border-left:1px solid var(--line);
+  overflow-y:auto;padding:16px 16px 22px;z-index:20;
+}
+.panel h2{font-size:13px;margin:0 0 8px;color:var(--muted);letter-spacing:.04em}
+.panel section{margin-bottom:20px}
+.panel textarea,.panel input[type="text"]{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);
+}
+.panel textarea:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+#nodeText{min-height:64px;resize:vertical;font-weight:600}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn-grid .btn{justify-content:center}
+.btn-grid .wide{grid-column:1/-1}
+.mece-box{border:1px solid var(--line);border-radius:var(--radius);padding:12px;background:var(--surface2)}
+.mece-box h3{margin:0 0 4px;font-size:14.5px}
+.mece-box p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.check-row{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:7px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-weight:600;
+}
+.check-row input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.check-row.done{border-color:var(--accent);background:var(--accent-soft)}
+#meceMemo{min-height:76px;resize:vertical;background:var(--surface)}
+.char-count{text-align:right;font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.mece-status{font-size:13px;font-weight:700;margin-top:9px}
+.mece-status.ok{color:var(--accent)}
+.mece-status.ng{color:var(--warn)}
+.leaf-note{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);padding:11px 12px}
+.panel-foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px}
+.panel-foot .btn{margin-top:8px}
+.save-status{margin-top:9px;font-weight:700;color:var(--accent)}
+.save-status.error{color:var(--danger)}
+.panel-foot .delete-saved{width:100%;justify-content:center}
+
+/* ---------- modal / toast ---------- */
+.modal-back{
+  position:fixed;inset:0;z-index:100;background:rgba(8,20,44,.48);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal{
+  background:var(--surface);border-radius:18px;box-shadow:var(--shadow);
+  width:min(560px,100%);max-height:min(86dvh,760px);overflow-y:auto;padding:22px;
+}
+.modal h2{margin:0 0 8px;font-size:19px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.template-list{display:grid;gap:9px}
+.template-item{
+  text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);
+  display:block;width:100%;
+}
+.template-item:hover{border-color:var(--accent)}
+.template-item strong{display:block;font-size:15.5px;margin-bottom:2px}
+.template-item span{font-size:13px;color:var(--muted)}
+table.keys{width:100%;border-collapse:collapse;font-size:13.5px}
+table.keys td{padding:7px 6px;border-bottom:1px solid var(--line)}
+table.keys td:first-child{white-space:nowrap;width:42%}
+kbd{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+  background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:6px;padding:1px 6px;
+}
+.export-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.export-option{text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);display:block;width:100%}
+.export-option:hover{border-color:var(--accent)}
+.export-option strong{display:block;font-size:15.5px;margin-bottom:2px}
+.export-option>span{font-size:13px;color:var(--muted);line-height:1.6;display:block}
+.export-preview{height:92px;border-radius:10px;position:relative;overflow:hidden;margin-bottom:11px;border:1px solid var(--line)}
+.export-preview.navy{background:#040f1e;border-color:#2c4e7f}
+.export-preview.light{background:#ffffff}
+.export-preview i{position:absolute;display:block;border-radius:7px}
+.export-preview .pv-root{left:14px;top:34px;width:58px;height:24px;background:#174a8f}
+.export-preview.navy .pv-root{background:#a8ccff}
+.export-preview .pv-child{left:104px;width:64px;height:20px;background:#ffffff;border:1.5px solid #a9c2e2}
+.export-preview.navy .pv-child{background:#091b33;border-color:#2c4e7f}
+.export-preview .pv-a{top:16px}
+.export-preview .pv-b{top:56px}
+.export-preview .pv-line{left:72px;top:45px;width:32px;height:2px;border-radius:2px;background:#7d97bd}
+.export-preview.navy .pv-line{background:#8fb0d9}
+@media (max-width:520px){.export-options{grid-template-columns:1fr}}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:120;
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;
+  font-size:14px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none !important}
+
+@media (max-width:820px){
+  .main{flex-direction:column}
+  .panel{
+    width:100%;border-left:none;border-top:1px solid var(--line);
+    max-height:44dvh;padding:13px 14px 18px;
+  }
+  .title-input{flex:1 1 168px;min-width:168px;font-size:15.5px;padding:6px 6px}
+  .toolbar{gap:6px;padding:8px}
+  .toolbar .btn{padding:6px 8px;font-size:13px}
+  .tb-sep{display:none}
+  .canvas-hint{display:none}
+  .node-count{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+
+/* ---------- Logical Forest landing ---------- */
+body{overflow:auto}
+body.app-mode{overflow:hidden}
+.landing{background:#0a1e3c;color:#eef3fb;font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}
+.landing a{color:inherit}
+.lf-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:28px;padding:14px clamp(18px,4vw,48px);background:rgba(10,30,60,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(238,243,251,.12)}
+.lf-brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:19px;white-space:nowrap}
+.lf-brand em{font-style:normal;font-weight:800;color:#a8ccff}
+.lf-brand small{font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-weight:700;font-size:13px;color:#c9daf2;letter-spacing:.12em}
+.lf-nav-links{display:flex;gap:22px;margin-left:auto;font-size:14px;font-weight:600}
+.lf-nav-links a{text-decoration:none;color:#c9daf2}
+.lf-nav-links a:hover{color:#fff}
+.lf-open-btn{margin-left:6px;border:1px solid #a8ccff;background:#a8ccff;color:#0a1e3c;border-radius:999px;padding:8px 18px;font-weight:800;font-size:14px;white-space:nowrap}
+.lf-open-btn:hover{background:#c9e0ff}
+.lf-hero{position:relative;min-height:calc(100dvh - 63px);overflow:hidden;display:flex;flex-direction:column}
+#forestCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lf-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,30,60,.92) 0%,rgba(10,30,60,.72) 38%,rgba(10,30,60,.08) 72%);pointer-events:none}
+.lf-hero-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:56px clamp(20px,6vw,84px) 34px;max-width:1280px;width:100%;margin:0 auto}
+.lf-pill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid rgba(168,204,255,.45);color:#d6e8ff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;background:rgba(10,30,60,.55)}
+.lf-pill i{width:8px;height:8px;border-radius:50%;background:#a8ccff;animation:lfPulse 2.2s ease-in-out infinite}
+@keyframes lfPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+.lf-title{margin:26px 0 0;font-size:clamp(58px,10.5vw,132px);line-height:.92;letter-spacing:-.045em;font-weight:850}
+.lf-title em{display:block;font-style:normal;font-weight:850;letter-spacing:-.04em;color:#a8ccff}
+.lf-jp{display:flex;align-items:center;gap:16px;margin-top:26px;font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:clamp(24px,3.4vw,38px);letter-spacing:.22em;font-weight:700}
+.lf-jp::after{content:"";height:1px;width:min(180px,28vw);background:rgba(168,204,255,.55)}
+.lf-lead{margin:24px 0 0;max-width:640px;font-size:clamp(16px,2vw,19px);line-height:1.85;color:#d9e6f7}
+.lf-lead strong{color:#fff}
+.lf-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.lf-cta-primary{border:none;background:#a8ccff;color:#0a1e3c;border-radius:999px;padding:16px 32px;font-size:17px;font-weight:850;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.lf-cta-primary:hover{background:#c9e0ff}
+.lf-cta-ghost{display:inline-flex;align-items:center;border:1px solid rgba(238,243,251,.4);color:#eef3fb;border-radius:999px;padding:15px 28px;font-size:16px;font-weight:700;text-decoration:none;background:rgba(10,30,60,.45)}
+.lf-cta-ghost:hover{border-color:#a8ccff}
+.lf-hero-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;font-size:13.5px;color:#b0c7e8;font-weight:600}
+.lf-hero-meta span::before{content:"✓ ";color:#a8ccff;font-weight:800}
+.lf-ticker{position:relative;z-index:2;border-top:1px solid rgba(238,243,251,.14);overflow:hidden;padding:13px 0;background:rgba(7,24,49,.72);-webkit-mask-image:linear-gradient(90deg,transparent,#000 72px,#000 calc(100% - 72px),transparent);mask-image:linear-gradient(90deg,transparent,#000 72px,#000 calc(100% - 72px),transparent)}
+.lf-ticker-track{display:flex;gap:0;width:max-content;animation:lfTicker 36s linear infinite;font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-style:normal;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:#97b9e8;white-space:nowrap}
+.lf-ticker-track span{padding:0 22px}
+@keyframes lfTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lf-section{padding:clamp(64px,9vw,112px) clamp(20px,6vw,84px)}
+.lf-wrap{max-width:1180px;margin:0 auto}
+.lf-light{background:#edf3fc;color:#162a4a}
+.lf-white{background:#fff;color:#162a4a}
+.lf-h2{font-size:clamp(30px,4.6vw,50px);line-height:1.25;letter-spacing:-.02em;margin:0 0 16px;font-weight:850}
+.lf-h2 em{font-style:normal;font-weight:850;color:#2563b8}
+.lf-sub{max-width:680px;color:#4f6484;font-size:16.5px;line-height:1.85;margin:0 0 44px}
+.lf-feature{display:grid;grid-template-columns:74px 1fr 1.2fr;gap:22px;padding:28px 0;border-top:1px solid #cfdff2;align-items:baseline}
+.lf-feature:last-child{border-bottom:1px solid #cfdff2}
+.lf-feature .num{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;font-size:26px;color:#2563b8}
+.lf-feature h3{margin:0;font-size:21px}
+.lf-feature p{margin:0;color:#4f6484;line-height:1.85}
+.lf-analysis{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,64px);padding:44px 0;border-top:1px solid #cfdff2;align-items:start}
+.lf-analysis:first-of-type{border-top:none;padding-top:6px}
+.lf-analysis .tag{display:inline-block;background:#dcecfd;color:#2563b8;font-weight:800;font-size:12.5px;border-radius:999px;padding:4px 12px;margin-bottom:14px}
+.lf-analysis h3{margin:0 0 12px;font-size:clamp(24px,3vw,32px);letter-spacing:-.01em}
+.lf-analysis p{color:#4f6484;line-height:1.9;margin:0 0 16px}
+.lf-analysis ul{margin:0 0 24px;padding:0;list-style:none}
+.lf-analysis li{padding:7px 0 7px 24px;position:relative;color:#304d7d;line-height:1.7}
+.lf-analysis li::before{content:"";position:absolute;left:2px;top:16px;width:9px;height:9px;border-radius:50%;border:2px solid #2563b8}
+.lf-sample-btn{border:none;background:#2563b8;color:#fff;border-radius:999px;padding:13px 26px;font-weight:800;font-size:15px}
+.lf-sample-btn:hover{background:#1d529b}
+.lf-mini{background:#0e2a52;color:#eef3fb;border-radius:20px;padding:26px 26px 20px;box-shadow:0 18px 44px rgba(14,42,82,.22)}
+.lf-mini .mini-title{font-size:13px;font-weight:800;letter-spacing:.14em;color:#c2dcff;margin-bottom:16px}
+.lf-mini ul{list-style:none;margin:0;padding:0}
+.lf-mini li{position:relative;padding:6px 0 6px 22px;line-height:1.65;font-size:15.5px;font-weight:600;color:#eef3fb}
+.lf-mini li::before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border:none;border-radius:50%;background:#a8ccff}
+.lf-mini li::after{content:"";position:absolute;left:7px;top:22px;bottom:-6px;width:1px;background:rgba(168,204,255,.35)}
+.lf-mini li:last-child::after{display:none}
+.lf-mini ul ul{margin-left:20px}
+.lf-mini .root{font-weight:850;font-size:16px;color:#fff}
+.lf-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.lf-step{border-top:3px solid #2563b8;padding-top:20px}
+.lf-step .num{font-style:normal;font-weight:850;font-variant-numeric:tabular-nums;font-size:40px;color:#2563b8;line-height:1}
+.lf-step h3{margin:14px 0 8px;font-size:19px}
+.lf-step p{margin:0;color:#4f6484;line-height:1.85}
+.lf-privacy{background:#0a1e3c;color:#eef3fb}
+.lf-privacy .lf-h2 em{color:#a8ccff}
+.lf-privacy .lf-sub{color:#b0c7e8}
+.lf-privacy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.lf-privacy-grid>div{border:1px solid rgba(168,204,255,.28);border-radius:18px;padding:26px;background:rgba(255,255,255,.03)}
+.lf-privacy-grid h3{margin:0 0 10px;font-size:19px;color:#a8ccff}
+.lf-privacy-grid p{margin:0;color:#c9daf2;line-height:1.85;font-size:15px}
+.lf-final{text-align:center}
+.lf-final .lf-h2{margin-bottom:14px}
+.lf-final p{color:#4f6484;line-height:1.85;margin:0 auto 30px;max-width:560px}
+.lf-footer{background:#071831;color:#93aed2;padding:34px clamp(20px,6vw,84px);display:flex;flex-wrap:wrap;gap:12px 34px;align-items:baseline;font-size:13.5px}
+.lf-footer strong{color:#eef3fb;font-size:16px}
+.lf-footer em{font-style:normal;color:#a8ccff}
+.lf-footer code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#d6e8ff;background:rgba(168,204,255,.12);padding:2px 8px;border-radius:6px}
+.lf-footer .sp{flex:1}
+/* ---------- app sidebar (multiple trees) ---------- */
+.sidebar{width:238px;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:14px 12px;overflow-y:auto;z-index:20;display:flex;flex-direction:column;gap:8px}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px}
+.sidebar-head h2{font-size:13px;margin:0;color:var(--muted);letter-spacing:.04em}
+.sidebar-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tree-item{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 12px}
+.tree-item:hover{border-color:var(--muted)}
+.tree-item.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.tree-item-title{display:block;font-weight:700;font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-item-meta{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.unsaved-badge{color:var(--warn);font-weight:700}
+.tree-item-title-input{
+  display:block;width:100%;min-height:34px;padding:5px 8px;
+  border:1.5px solid var(--accent);border-radius:8px;background:var(--surface);
+  font-weight:700;font-size:14px;line-height:1.4;
+}
+.tree-item-title-input:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.tree-item-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tree-item-actions button{min-height:28px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:600}
+.tree-item-actions button:hover{border-color:var(--muted)}
+.tree-item-actions .del{color:var(--danger)}
+.sidebar-new{width:100%;justify-content:center;margin-top:2px}
+.sidebar-note{font-size:12px;color:var(--muted);line-height:1.7;padding:4px}
+.brand-btn{display:inline-flex;align-items:baseline;gap:7px;border:none;background:none;padding:6px 4px;font-weight:850;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.brand-btn em{font-style:normal;font-weight:850;color:var(--accent)}
+.brand-btn small{font-family:system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-weight:700;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+@media (max-width:900px){
+  .lf-nav-links{display:none}
+  .lf-open-btn{margin-left:auto}
+  .lf-hero-shade{background:linear-gradient(180deg,rgba(10,30,60,.88) 0%,rgba(10,30,60,.55) 55%,rgba(10,30,60,.25) 100%)}
+  .lf-feature{grid-template-columns:44px 1fr}
+  .lf-feature p{grid-column:2}
+  .lf-analysis{grid-template-columns:1fr}
+  .lf-steps,.lf-privacy-grid{grid-template-columns:1fr}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:stretch;padding:10px;max-height:228px}
+  .sidebar-head{width:100%;padding-bottom:0}
+  .tree-item{flex:1 1 150px;width:auto}
+  .sidebar-new{flex:1 1 150px;width:auto}
+  .sidebar-note{display:none}
+  .brand-btn small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .lf-ticker-track,.lf-pill i{animation:none !important}
+}
+</style>
+
+</head>
+<body>
+<div class="landing" id="landing">
+  <nav class="lf-nav" aria-label="Logical Forest">
+    <a class="lf-brand" href="#top">Logical <em>Forest</em><small>思考の森</small></a>
+    <div class="lf-nav-links">
+      <a href="#features">特徴</a>
+      <a href="#samples">分析サンプル</a>
+      <a href="#how">使い方</a>
+      <a href="#privacy">プライバシー</a>
+    </div>
+    <button class="lf-open-btn" type="button" data-enter-app>アプリを開く</button>
+  </nav>
+
+  <header class="lf-hero" id="top">
+    <canvas id="forestCanvas" aria-hidden="true"></canvas>
+    <div class="lf-hero-shade" aria-hidden="true"></div>
+    <div class="lf-hero-inner">
+      <span class="lf-pill"><i aria-hidden="true"></i>ロジカルツリー作成ツール</span>
+      <h1 class="lf-title">Logical<em>Forest</em></h1>
+      <div class="lf-jp">思考の森</div>
+      <p class="lf-lead">絡まった考えを枝に分け、論点を育てる場所です<br>
+      <strong>ログイン不要、サーバー不要</strong>。データは<strong>ブラウザ内にだけ</strong>保存されます</p>
+      <div class="lf-cta">
+        <button class="lf-cta-primary" type="button" data-enter-app>すぐ始める</button>
+        <a class="lf-cta-ghost" href="#samples">分析サンプルを見る</a>
+      </div>
+      <div class="lf-hero-meta">
+        <span>登録なしで即利用</span>
+        <span>IndexedDBに自動保存</span>
+        <span>最大10つのツリーを同時管理</span>
+        <span>PNG・JSON出力</span>
+      </div>
+    </div>
+    <div class="lf-ticker" aria-hidden="true">
+      <div class="lf-ticker-track" id="tickerTrack"></div>
+    </div>
+  </header>
+
+  <section class="lf-section lf-light" id="features">
+    <div class="lf-wrap">
+      <h2 class="lf-h2">描くだけでなく、<em>分解の質</em>まで見る</h2>
+      <p class="lf-sub">ホワイトボードや表計算では崩れやすい論点整理を、枝分かれするツリーとして育てられます。漏れと重なりを確認しながら作るので、会議や企画の骨子づくりにそのまま使えます</p>
+      <div class="lf-feature">
+        <span class="num">01</span><h3>MECEチェック</h3>
+        <p>子を持つノードごとに「漏れはないか」「重なりはないか」を確認する欄が付きます。未確認の分解はツリー上に表示され、件数から順にたどれます</p>
+      </div>
+      <div class="lf-feature">
+        <span class="num">02</span><h3>複数のツリーを並行して育てる</h3>
+        <p>左メニューに最大10つのツリーを置いて、クリックで行き来しながら同時に修正できます。障害分析と技術選定のように、別の問いを並べて考えられます</p>
+      </div>
+      <div class="lf-feature">
+        <span class="num">03</span><h3>ドラッグとキーボードで整える</h3>
+        <p>ノードはドラッグで並べ替えや親の変更ができ、キーボードだけでも追加・移動・折りたたみまで操作できます。UndoとRedoにも対応しています</p>
+      </div>
+      <div class="lf-feature">
+        <span class="num">04</span><h3>そのまま共有できる形で書き出す</h3>
+        <p>PNG画像とJSONの2形式で出力できます。JSONは別の端末やブラウザへ読み込んで、続きから編集できます</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lf-section lf-white" id="samples">
+    <div class="lf-wrap">
+      <h2 class="lf-h2">分析の型と、<em>エンジニア向け</em>サンプル</h2>
+      <p class="lf-sub">3つの型には、それぞれシステム開発の現場で起こる場面のサンプルを用意しました。ワンクリックで開いて、そのまま自分の課題に書き換えられます</p>
+
+      <article class="lf-analysis">
+        <div>
+          <span class="tag">原因分析</span>
+          <h3>なぜなぜ分析</h3>
+          <p>起きた現象から「なぜ」を繰り返し、再発防止につながる根本原因まで掘り下げる型です。表面の原因で止めず、仕組みの問題までたどることが目的です</p>
+          <ul>
+            <li>本番障害の振り返りで、原因の連鎖を全員で共有したいとき</li>
+            <li>同じ不具合が繰り返し起きていて、対策が対症療法になっているとき</li>
+            <li>各階層で「他に原因はないか」をMECEチェックで確かめます</li>
+          </ul>
+          <button class="lf-sample-btn" type="button" data-sample="why">障害分析のサンプルを開く</button>
+        </div>
+        <div class="lf-mini" aria-hidden="true">
+          <div class="mini-title">サンプル：本番障害の原因分析</div>
+          <ul>
+            <li><span class="root">決済APIがタイムアウトした</span>
+              <ul><li>DBの応答が遅くなった<ul><li>検索にインデックスがない</li><li>接続プールが枯渇した</li></ul></li><li>リトライが集中した<ul><li>間隔なく再送していた</li><li>切り離す仕組みがなかった</li></ul></li><li>検知と復旧が遅れた<ul><li>アラート基準が高すぎた</li><li>切り戻し基準が曖昧だった</li></ul></li></ul>
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="lf-analysis">
+        <div>
+          <span class="tag">比較検討</span>
+          <h3>意思決定</h3>
+          <p>選択肢を並べ、それぞれのメリット・デメリット・リスクを同じ物差しで比べる型です。感覚ではなく、比較表の材料として残せる形で判断できます</p>
+          <ul>
+            <li>DBやフレームワークなどの技術選定を、チームで合意したいとき</li>
+            <li>選択肢ごとに観点がばらついて、比較になっていないとき</li>
+            <li>リスクの欄を空にしないことが、後からの手戻りを防ぎます</li>
+          </ul>
+          <button class="lf-sample-btn" type="button" data-sample="decision">技術選定のサンプルを開く</button>
+        </div>
+        <div class="lf-mini" aria-hidden="true">
+          <div class="mini-title">サンプル：新しいサービスのDB選定</div>
+          <ul>
+            <li><span class="root">どのDBを採用するか</span>
+              <ul><li>PostgreSQL<ul><li>メリット：運用知見が多い</li><li>デメリット：接続数が課題</li><li>リスク：水平分割は自前</li></ul></li><li>MySQL<ul><li>メリット：経験者がいる</li><li>デメリット：集計が苦手</li><li>リスク：文字コードに注意</li></ul></li><li>MongoDB<ul><li>メリット：変更に強い</li><li>デメリット：結合が苦手</li><li>リスク：整合性に注意</li></ul></li></ul>
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="lf-analysis">
+        <div>
+          <span class="tag">企画・要件分解</span>
+          <h3>企画の骨格</h3>
+          <p>課題・ターゲット・解決策・実現方法の4つで企画の全体像を組み立てる型です。作るものの話に入る前に、誰の何を解決するのかを固められます</p>
+          <ul>
+            <li>新機能の要件を、開発に渡せる粒度まで分解したいとき</li>
+            <li>提案や企画書の骨子を、まず1枚で見せたいとき</li>
+            <li>課題と解決策が対応しているかを、枝の並びで確認します</li>
+          </ul>
+          <button class="lf-sample-btn" type="button" data-sample="plan">新機能のサンプルを開く</button>
+        </div>
+        <div class="lf-mini" aria-hidden="true">
+          <div class="mini-title">サンプル：通知機能の要件分解</div>
+          <ul>
+            <li><span class="root">通知機能をリリースする</span>
+              <ul><li>課題<ul><li>重要な更新に気づけない</li><li>確認作業と対応漏れが多い</li></ul></li><li>ターゲット<ul><li>毎日使う運用担当者</li><li>外出先で確認する管理者</li></ul></li><li>解決策<ul><li>アプリ内通知と未読バッジ</li><li>重要度で分けるメール通知</li></ul></li><li>実現方法<ul><li>既存のジョブ基盤を流用</li><li>一部ユーザーから段階公開</li></ul></li></ul>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="lf-section lf-light" id="how">
+    <div class="lf-wrap">
+      <h2 class="lf-h2">使い方は、<em>3つ</em>だけ</h2>
+      <p class="lf-sub">開いてすぐ、サンプルのツリーが表示されます。説明を読む前に、まず枝を足してみてください</p>
+      <div class="lf-steps">
+        <div class="lf-step"><div class="num">1</div><h3>問いを置く</h3><p>中心の問いや問題をルートに書き、テンプレートかサンプルから始めます</p></div>
+        <div class="lf-step"><div class="num">2</div><h3>枝に分ける</h3><p>子ノードを足して分解し、MECEチェックで漏れと重なりを確認します</p></div>
+        <div class="lf-step"><div class="num">3</div><h3>書き出す</h3><p>画像で共有し、JSONで保存すれば別の端末でも続きができます</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lf-section lf-privacy" id="privacy">
+    <div class="lf-wrap">
+      <h2 class="lf-h2">データは、<em>あなたのブラウザ</em>の中だけ</h2>
+      <p class="lf-sub">ログイン不要、サーバー不要。考えている途中の内容が、外部に送られることはありません</p>
+      <div class="lf-privacy-grid">
+        <div><h3>アカウントなし</h3><p>登録もログインもありません。ページを開けば、その場で使い始められます</p></div>
+        <div><h3>IndexedDBに自動保存</h3><p>編集内容はブラウザ内のIndexedDBへ自動保存され、次に開いたときに復元されます。保存データはボタンひとつで削除できます</p></div>
+        <div><h3>外部送信なし</h3><p>ツリーの内容をサーバーへ送る仕組みはありません。端末を移るときはJSONの書き出しと読み込みを使います</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lf-section lf-white lf-final">
+    <div class="lf-wrap">
+      <h2 class="lf-h2">考えを、<em>森に育てる</em></h2>
+      <p>1本の木から始めて、問いごとに森を広げていく。<br>まずはサンプルを開いて、枝を1本足してみてください</p>
+      <button class="lf-cta-primary" type="button" data-enter-app>Logical Forestを始める</button>
+    </div>
+  </section>
+
+  <footer class="lf-footer">
+    <span><strong>Logical <em>Forest</em></strong>　思考の森</span>
+    <span>リポジトリ <code>logical-forest</code></span>
+    <span class="sp"></span>
+    <span>ログイン不要・サーバー不要・データはブラウザ内にだけ保存</span>
+  </footer>
+</div>
+
+<div class="app" id="appView" hidden>
+  <header class="toolbar">
+    <button class="brand-btn" id="btnHome" type="button" title="トップページへ戻る">Logical <em>Forest</em><small>思考の森</small></button>
+    <input class="title-input" id="treeTitle" type="text" maxlength="80" aria-label="ツリーのタイトル" title="ツリーのタイトル（ここでも変更できます）" placeholder="ツリーのタイトル" value="開発が遅延している">
+    <div class="tb-group">
+      <button class="btn" id="btnNew" type="button">新規</button>
+      <button class="btn" id="btnTemplate" type="button">テンプレート</button>
+      <button class="btn" id="btnSample" type="button">サンプル</button>
+    </div>
+    <div class="tb-sep" aria-hidden="true"></div>
+    <div class="tb-group">
+      <button class="btn icon-only" id="btnUndo" type="button" aria-label="元に戻す" title="元に戻す (Ctrl+Z)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      </button>
+      <button class="btn icon-only" id="btnRedo" type="button" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+      </button>
+    </div>
+    <div class="tb-sep" aria-hidden="true"></div>
+    <div class="tb-group">
+      <button class="btn icon-only" id="btnZoomOut" type="button" aria-label="縮小">−</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="btn icon-only" id="btnZoomIn" type="button" aria-label="拡大">＋</button>
+      <button class="btn" id="btnFit" type="button">全体表示</button>
+    </div>
+    <button class="btn warn-btn" id="btnMece" type="button" hidden></button>
+    <span class="spacer"></span>
+    <span class="node-count" id="nodeCount"></span>
+    <div class="tb-group">
+      <button class="btn" id="btnPng" type="button">画像で保存</button>
+      <button class="btn primary" id="btnJsonSave" type="button">JSONで保存</button>
+      <button class="btn icon-only" id="btnHelp" type="button" aria-label="ショートカット一覧" title="ショートカット (?)">?</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar" aria-label="ツリー一覧">
+      <div class="sidebar-head"><h2>ツリー一覧</h2><span class="sidebar-count" id="treeCount"></span></div>
+      <div id="treeList" style="display:contents"></div>
+      <button class="btn primary sidebar-new" id="btnNewTree" type="button">＋ 新しいツリー</button>
+      <div class="sidebar-note">最大10つのツリーを並べて、クリックで行き来しながら修正できます。タイトルは各ツリーの「名前を変更」から変えられます</div>
+    </aside>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="world" id="world"></div>
+      <div class="canvas-hint">ドラッグで並べ替え・移動 ／ ダブルクリックで編集 ／ 背景ドラッグで移動、ホイールで拡大縮小</div>
+    </div>
+
+    <aside class="panel" aria-label="選択中ノードの詳細">
+      <section>
+        <h2>選択中のノード</h2>
+        <textarea id="nodeText" maxlength="200" aria-label="ノードのテキスト"></textarea>
+      </section>
+      <section>
+        <h2>ノード操作</h2>
+        <div class="btn-grid">
+          <button class="btn primary" id="btnAddChild" type="button">＋ 子を追加</button>
+          <button class="btn" id="btnAddSibling" type="button">＋ 兄弟を追加</button>
+          <button class="btn" id="btnMoveUp" type="button">↑ 上へ</button>
+          <button class="btn" id="btnMoveDown" type="button">↓ 下へ</button>
+          <button class="btn" id="btnPromote" type="button">親へ移動</button>
+          <button class="btn" id="btnCollapse" type="button">折りたたむ</button>
+          <button class="btn danger wide" id="btnDelete" type="button">このノードを削除</button>
+        </div>
+      </section>
+      <section id="meceSection"></section>
+      <div class="panel-foot">
+        編集内容はこのブラウザに自動保存され、次に開いたときに復元されます。別の端末やブラウザへ移すときは、JSONを書き出して読み込んでください
+        <div class="save-status" id="saveStatus" role="status" aria-live="polite">自動保存を確認しています…</div>
+        <div class="btn-grid" style="margin-top:8px">
+          <button class="btn" id="btnJsonExport" type="button">JSONを書き出す</button>
+          <button class="btn" id="btnJsonImport" type="button">JSONを読み込む</button>
+        </div>
+        <button class="btn danger delete-saved" id="btnDeleteSaved" type="button" disabled>保存データを削除</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= state ================= */
+var MAX_NODES = 100, NODE_W = 212, GAP_X = 76, GAP_Y = 18;
+var uidCounter = 0;
+function uid(){ uidCounter += 1; return "n" + Date.now().toString(36) + uidCounter.toString(36); }
+function mkNode(parentId, order, text, mece){
+  return { id: uid(), parentId: parentId, order: order, text: text, collapsed: false,
+           mece: mece ? { noGaps:!!mece.noGaps, noOverlap:!!mece.noOverlap, memo:mece.memo || "" }
+                 : { noGaps:false, noOverlap:false, memo:"" } };
+}
+function buildTree(title, spec){
+  var nodes = [];
+  function add(parentId, order, item){
+    var text = Array.isArray(item) ? item[0] : item;
+    var kids = Array.isArray(item) ? (item[1] || []) : [];
+    var mece = Array.isArray(item) ? item[2] : null;
+    var node = mkNode(parentId, order, text, mece);
+    nodes.push(node);
+    kids.forEach(function(k, i){ add(node.id, i, k); });
+    return node;
+  }
+  var root = add(null, 0, spec);
+  return { title: title, nodes: nodes, selectedId: root.id };
+}
+var SAMPLE = function(){ return buildTree("開発が遅延している",
+  ["開発が遅延している", [
+    ["要件・仕様が固まらない", [
+      "仕様変更が続いている",
+      "確認待ちで手が止まる"
+    ]],
+    ["実装に時間がかかっている", [
+      "見積もりより作業量が多い",
+      "既存コードの理解に時間がかかる"
+    ], { noGaps:true, noOverlap:false, memo:"作業量と理解コストで実装の遅れは網羅できているはず" }],
+    ["レビュー・テストで滞留している", [
+      "レビュー待ちが積み上がっている",
+      "不具合修正の手戻りが多い"
+    ]]
+  ], { noGaps:false, noOverlap:true, memo:"工程ごとに分解。仕様変更と手戻りは重なるかも" }]);
+};
+var TEMPLATES = [
+  { key:"why", name:"なぜなぜ分析", desc:"問題の原因を掘り下げる",
+    make:function(){ return buildTree("なぜなぜ分析",
+      ["ここに問題（現象）を書く", [
+        ["なぜ1：直接の原因を書く", ["なぜ2：その原因を書く", "なぜ2：別の原因を書く"]],
+        ["なぜ1：別の直接原因を書く", ["なぜ2：その原因を書く"]]
+      ]]); } },
+  { key:"decision", name:"意思決定", desc:"選択肢をメリット・デメリット・リスクで比べる",
+    make:function(){ return buildTree("意思決定",
+      ["決めたいことを書く", [
+        ["選択肢A", ["メリット", "デメリット", "リスク"]],
+        ["選択肢B", ["メリット", "デメリット", "リスク"]],
+        ["選択肢C", ["メリット", "デメリット", "リスク"]]
+      ]]); } },
+  { key:"plan", name:"企画の骨格", desc:"課題・ターゲット・解決策・実現方法で組み立てる",
+    make:function(){ return buildTree("企画の骨格",
+      ["企画名を書く", [
+        ["課題", ["課題の具体例", "課題の具体例"]],
+        ["ターゲット", ["誰に届けるか", "どんな場面か"]],
+        ["解決策", ["解決策の柱", "解決策の柱"]],
+        ["実現方法", ["進め方", "必要なもの"]]
+      ]]); } },
+  { key:"blank", name:"空白から作成", desc:"ルートノード1つだけから始める",
+    make:function(){ return buildTree("新しいツリー", "中心の問いを書く"); } }
+];
+
+var state = SAMPLE();
+var undoStack = [], redoStack = [];
+var view = { x: 40, y: 40, zoom: 1 };
+var layout = {};        // id -> {x,y,h,depth}
+var bounds = { w: 0, h: 0 };
+var meceCycle = 0;
+
+var $ = function(id){ return document.getElementById(id); };
+var canvasWrap = $("canvasWrap"), world = $("world");
+
+/* ================= tree helpers ================= */
+function nodeById(id){ for (var i=0;i<state.nodes.length;i++) if (state.nodes[i].id===id) return state.nodes[i]; return null; }
+function rootNode(){ for (var i=0;i<state.nodes.length;i++) if (state.nodes[i].parentId===null) return state.nodes[i]; return null; }
+function childrenOf(id){
+  return state.nodes.filter(function(n){ return n.parentId===id; })
+                    .sort(function(a,b){ return a.order-b.order; });
+}
+function descendantsOf(id){
+  var out = [], stack = childrenOf(id).slice();
+  while (stack.length){ var n = stack.pop(); out.push(n); stack = stack.concat(childrenOf(n.id)); }
+  return out;
+}
+function depthOf(node){ var d=0, cur=node; while (cur && cur.parentId){ d++; cur=nodeById(cur.parentId); } return d; }
+function isAncestor(maybeAncestorId, id){
+  var cur = nodeById(id);
+  while (cur && cur.parentId){ if (cur.parentId===maybeAncestorId) return true; cur = nodeById(cur.parentId); }
+  return false;
+}
+function selected(){ return nodeById(state.selectedId) || rootNode(); }
+function meceUnresolved(){
+  return state.nodes.filter(function(n){
+    return childrenOf(n.id).length > 0 && !(n.mece.noGaps && n.mece.noOverlap);
+  });
+}
+function normalizeOrders(parentId){
+  childrenOf(parentId).forEach(function(n,i){ n.order = i; });
+}
+
+/* ================= history ================= */
+function snapshot(){ return JSON.stringify({ title: state.title, nodes: state.nodes, selectedId: state.selectedId }); }
+function restore(snap){
+  var d = JSON.parse(snap);
+  state = { title: d.title, nodes: d.nodes, selectedId: d.selectedId };
+  if (!nodeById(state.selectedId)) state.selectedId = rootNode().id;
+  render();
+}
+function pushHistory(){
+  undoStack.push(snapshot());
+  if (undoStack.length > 80) undoStack.shift();
+  redoStack = [];
+  scheduleAutosave();
+}
+function undo(){
+  if (!undoStack.length) return;
+  redoStack.push(snapshot());
+  restore(undoStack.pop());
+  scheduleAutosave();
+  toast("元に戻しました");
+}
+function redo(){
+  if (!redoStack.length) return;
+  undoStack.push(snapshot());
+  restore(redoStack.pop());
+  scheduleAutosave();
+  toast("やり直しました");
+}
+
+/* ================= autosave (IndexedDB, with fallback) =================
+   Trees are stored locally in this browser: IndexedDB first, and
+   if IndexedDB is unavailable or fails (blocked upgrade, private
+   mode, an embedding that denies it, an open request that never
+   answers), the same records are kept in localStorage instead, so
+   autosave keeps working rather than failing on every edit. A
+   successful IndexedDB save is also mirrored to localStorage, so
+   a later IndexedDB failure does not strand the saved trees.
+   The untouched first-visit sample is not saved: autosave starts
+   at the first edit, so a later visit restores the user's tree
+   rather than the sample. JSON export remains the way to move
+   a tree to another browser or device. */
+var DB_NAME = "logic-tree", DB_STORE = "tree", DB_KEY = "current";
+var DB_TREES = "trees", DB_META = "meta";
+var LS_KEY = "logical-forest:trees:v2";
+var dbPromise = null, dbReady = false, userHasEdited = false;
+var idbUsable = false, idbFailedAt = 0, idbLastError = null;
+var saveTimer = null, pendingSave = false, saveChain = Promise.resolve();
+var saveWarned = false;
+function setSaveStatus(text, isError){
+  var el = $("saveStatus");
+  el.textContent = text;
+  el.classList.toggle("error", !!isError);
+}
+function openDb(){
+  if (dbPromise) return dbPromise;
+  // After a failure, go straight to the fallback for a while
+  // instead of paying the open timeout again on every save.
+  if (idbFailedAt && Date.now() - idbFailedAt < 30000){
+    return Promise.reject(idbLastError || new Error("IndexedDB is not available"));
+  }
+  dbPromise = new Promise(function(resolve, reject){
+    var idb = null;
+    // Reading window.indexedDB itself can throw in some embeddings.
+    try { idb = window.indexedDB; } catch (err) { reject(err); return; }
+    if (!idb){ reject(new Error("IndexedDB is not available")); return; }
+    var settled = false;
+    // Some browsers leave an open request unanswered forever when
+    // storage is denied to the embedding; time out so the fallback
+    // storage can take over instead of autosave hanging.
+    var timer = setTimeout(function(){
+      if (!settled){ settled = true; reject(new Error("IndexedDB open timed out")); }
+    }, 800);
+    function done(fn, value){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    }
+    function accept(db){
+      if (settled){ try { db.close(); } catch (err) {} return; }
+      idbUsable = true;
+      idbFailedAt = 0;
+      // Close promptly when another tab needs an upgrade, so this
+      // tab never blocks that tab's autosave.
+      db.onversionchange = function(){
+        try { db.close(); } catch (err) {}
+        dbPromise = null;
+      };
+      done(resolve, db);
+    }
+    var req = null;
+    try { req = idb.open(DB_NAME, 2); } catch (err) { done(reject, err); return; }
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      if (!db.objectStoreNames.contains(DB_TREES)) db.createObjectStore(DB_TREES);
+      if (!db.objectStoreNames.contains(DB_META)) db.createObjectStore(DB_META);
+    };
+    req.onsuccess = function(){ accept(req.result); };
+    req.onerror = function(){
+      var err = req.error || new Error("IndexedDB open failed");
+      if (err.name === "VersionError" && !settled){
+        // A database newer than version 2 already exists; open it
+        // at its own version and use it if the stores are there.
+        var req2 = null;
+        try { req2 = idb.open(DB_NAME); } catch (err2) { done(reject, err); return; }
+        req2.onsuccess = function(){
+          var db = req2.result;
+          if (db.objectStoreNames.contains(DB_STORE) &&
+              db.objectStoreNames.contains(DB_TREES) &&
+              db.objectStoreNames.contains(DB_META)){
+            accept(db);
+          } else {
+            try { db.close(); } catch (err2) {}
+            done(reject, err);
+          }
+        };
+        req2.onerror = function(){ done(reject, req2.error || err); };
+        req2.onblocked = function(){ done(reject, new Error("IndexedDB open blocked")); };
+        return;
+      }
+      done(reject, err);
+    };
+    req.onblocked = function(){ done(reject, new Error("IndexedDB open blocked")); };
+  });
+  // A failed open must not poison later attempts (e.g. after the
+  // blocking tab closes), so forget the cached promise on failure.
+  dbPromise.catch(function(err){ dbPromise = null; idbUsable = false; idbFailedAt = Date.now(); idbLastError = err; });
+  return dbPromise;
+}
+function idbRequest(storeName, mode, run){
+  return openDb().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = null, req = null;
+      try {
+        tx = db.transaction(storeName, mode);
+        req = run(tx.objectStore(storeName));
+      } catch (err) { reject(err); return; }
+      var result;
+      req.onsuccess = function(){ result = req.result; };
+      req.onerror = function(){ reject(req.error || new Error("IndexedDB request failed")); };
+      // Resolve only when the transaction commits, so a write that
+      // aborts (e.g. quota) is reported instead of claimed saved.
+      tx.oncomplete = function(){ resolve(result); };
+      tx.onerror = function(){ reject(tx.error || new Error("IndexedDB transaction failed")); };
+      tx.onabort = function(){ reject(tx.error || new Error("IndexedDB transaction aborted")); };
+    });
+  });
+}
+/* Fallback storage: the whole forest as one localStorage record.
+   Every access is guarded, because reading window.localStorage
+   can throw where storage is denied. */
+function lsRead(){
+  try {
+    var raw = window.localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    var data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.trees)) return null;
+    return data;
+  } catch (err) { return null; }
+}
+function lsWriteSnapshot(){
+  try {
+    syncActiveRecord();
+    var payload = {
+      version: 2,
+      savedAt: new Date().toISOString(),
+      activeTreeId: activeTreeId,
+      trees: trees.map(function(t){
+        return { version: 2, id: t.id, title: t.title, updatedAt: t.updatedAt,
+                 selectedId: t.selectedId, nodes: cloneNodes(t.nodes) };
+      })
+    };
+    window.localStorage.setItem(LS_KEY, JSON.stringify(payload));
+    return true;
+  } catch (err) { return false; }
+}
+function lsRemove(){
+  try { window.localStorage.removeItem(LS_KEY); return true; }
+  catch (err) { return false; }
+}
+function lsWritable(){
+  try {
+    var key = "logical-forest:probe";
+    window.localStorage.setItem(key, "1");
+    window.localStorage.removeItem(key);
+    return true;
+  } catch (err) { return false; }
+}
+/* Save one tree record: IndexedDB first, mirrored to the fallback
+   on success, and kept in the fallback alone if IndexedDB fails.
+   Rejects only when neither storage accepted the record. */
+function persistTreeRecord(data, recId, setActive){
+  return idbRequest(DB_TREES, "readwrite", function(store){ return store.put(data, recId); })
+    .then(function(){
+      if (!setActive) return null;
+      return idbRequest(DB_META, "readwrite", function(store){ return store.put(recId, "activeTreeId"); });
+    })
+    .then(function(){ lsWriteSnapshot(); })
+    .catch(function(err){
+      if (lsWriteSnapshot()) return;
+      throw err;
+    });
+}
+function scheduleAutosave(){
+  userHasEdited = true;
+  pendingSave = true;
+  setSaveStatus("自動保存中…");
+  if (!dbReady) return; // flushed once the initial load settles
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushAutosave, 500);
+}
+function flushAutosave(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!pendingSave) return;
+  pendingSave = false;
+  syncActiveRecord();
+  var rec = activeRecord();
+  if (!rec){ return; }
+  rec.updatedAt = new Date().toISOString();
+  var data = {
+    version: 2, id: rec.id,
+    title: rec.title,
+    updatedAt: rec.updatedAt,
+    selectedId: rec.selectedId,
+    nodes: cloneNodes(rec.nodes)
+  };
+  var recId = rec.id;
+  saveChain = saveChain.then(function(){
+    return persistTreeRecord(data, recId, true);
+  }).then(function(){
+    trees.forEach(function(t){ if (t.id === recId) t.persisted = true; });
+    renderTreeList();
+    saveWarned = false;
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    var ss = String(now.getSeconds()).padStart(2, "0");
+    setSaveStatus("自動保存済み（" + hh + ":" + mm + ":" + ss + "）");
+  }).catch(function(err){
+    pendingSave = true; // retried on the next edit
+    var detail = err && err.name ? "（" + err.name + "）" : "";
+    setSaveStatus("自動保存できませんでした" + detail + "。JSONを書き出して保存してください", true);
+    if (!saveWarned){
+      saveWarned = true;
+      toast("自動保存できませんでした。JSONを書き出して保存してください");
+    }
+  });
+}
+function recordsFromSaved(saved){
+  var records = [];
+  (saved || []).forEach(function(data){
+    var restored = data && normalizeTreeData(data, "無題のツリー");
+    if (restored && typeof data.id === "string" && data.id){
+      records.push({ id: data.id, title: restored.title, nodes: restored.nodes,
+                     selectedId: restored.selectedId,
+                     updatedAt: data.updatedAt || new Date().toISOString(), persisted: true });
+    }
+  });
+  return records;
+}
+function loadSavedTree(){
+  var idbLoad = Promise.all([
+    idbRequest(DB_TREES, "readonly", function(store){ return store.getAll(); }),
+    idbRequest(DB_META, "readonly", function(store){ return store.get("activeTreeId"); }),
+    idbRequest(DB_STORE, "readonly", function(store){ return store.get(DB_KEY); })
+  ]).then(function(results){
+    return { saved: results[0] || [], activeId: results[1], legacy: results[2] };
+  }).catch(function(){ return null; });
+  idbLoad.then(function(idb){
+    var ls = lsRead();
+    var idbRecords = idb ? recordsFromSaved(idb.saved) : [];
+    var lsRecords = ls ? recordsFromSaved(ls.trees) : [];
+    // Prefer whichever storage holds the newer trees: the fallback
+    // wins when IndexedDB failed or is empty, and also when a
+    // previous session could only save to the fallback.
+    function newest(records){
+      var max = "";
+      records.forEach(function(r){ if (String(r.updatedAt) > max) max = String(r.updatedAt); });
+      return max;
+    }
+    var useLs = lsRecords.length > 0 &&
+      (!idbRecords.length || newest(lsRecords) > newest(idbRecords));
+    var records = useLs ? lsRecords : idbRecords;
+    var savedActiveId = useLs ? ls.activeTreeId : (idb ? idb.activeId : null);
+    var legacy = idb ? idb.legacy : null;
+    dbReady = true;
+    $("btnDeleteSaved").disabled = false;
+    if (useLs && idb){
+      // IndexedDB works again: copy the fallback records back so
+      // both storages agree from here on.
+      saveChain = saveChain.then(function(){
+        var chain = Promise.resolve();
+        lsRecords.forEach(function(r){
+          chain = chain.then(function(){
+            return idbRequest(DB_TREES, "readwrite", function(store){
+              return store.put({ version: 2, id: r.id, title: r.title, updatedAt: r.updatedAt,
+                                 selectedId: r.selectedId, nodes: cloneNodes(r.nodes) }, r.id);
+            });
+          });
+        });
+        return chain.then(function(){
+          return idbRequest(DB_META, "readwrite", function(store){
+            return store.put(savedActiveId, "activeTreeId");
+          });
+        });
+      }).catch(function(){});
+    }
+    if (!records.length && legacy){
+      // Migrate the previous single-tree save into the list.
+      var migrated = normalizeTreeData(legacy, "無題のツリー");
+      if (migrated){
+        var rec = { id: uid(), title: migrated.title, nodes: migrated.nodes,
+                    selectedId: migrated.selectedId,
+                    updatedAt: legacy.updatedAt || new Date().toISOString(), persisted: true };
+        records.push(rec);
+        idbRequest(DB_TREES, "readwrite", function(store){
+          return store.put({ version:2, id:rec.id, title:rec.title, updatedAt:rec.updatedAt,
+                             selectedId:rec.selectedId, nodes:cloneNodes(rec.nodes) }, rec.id);
+        }).then(function(){
+          return idbRequest(DB_STORE, "readwrite", function(store){ return store.delete(DB_KEY); });
+        }).catch(function(){});
+      }
+    }
+    if (userHasEdited){
+      // Edited while loading: keep those edits, and bring the
+      // stored trees into the list beside them instead of
+      // overwriting either side.
+      if (records.length){
+        var known = {};
+        trees.forEach(function(t){ known[t.id] = true; });
+        records.sort(function(a,b){ return String(a.updatedAt).localeCompare(String(b.updatedAt)); });
+        records.forEach(function(r){
+          if (!known[r.id] && trees.length < MAX_TREES) trees.push(r);
+        });
+        render();
+      }
+      flushAutosave();
+      return;
+    }
+    if (!records.length){
+      // First visit: show the sample, saved only after the first edit.
+      var sample = SAMPLE();
+      trees = [{ id: uid(), title: sample.title, nodes: cloneNodes(sample.nodes),
+                 selectedId: sample.selectedId, updatedAt: new Date().toISOString(), persisted: false }];
+      activeTreeId = trees[0].id;
+      state = sample;
+      render();
+      if (!idb && !lsWritable()){
+        setSaveStatus("自動保存を利用できません。JSONを書き出して保存してください", true);
+      } else {
+        setSaveStatus("編集すると、このブラウザに自動保存されます");
+      }
+      return;
+    }
+    records.sort(function(a,b){ return String(a.updatedAt).localeCompare(String(b.updatedAt)); });
+    trees = records.slice(0, MAX_TREES);
+    var active = null;
+    trees.forEach(function(t){ if (t.id === savedActiveId) active = t; });
+    if (!active) active = trees[trees.length - 1];
+    activeTreeId = active.id;
+    loadRecordIntoState(active);
+    undoStack = [];
+    redoStack = [];
+    render();
+    setSaveStatus("自動保存済み（保存済みのツリーを復元しました）");
+  });
+}
+function deleteSavedData(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  pendingSave = false;
+  userHasEdited = false;
+  // Clear the screen at the same time, not just the storage:
+  // leaving the trees on screen meant the next edit quietly
+  // saved them all back. Reset to one blank, unsaved tree and
+  // drop the undo history so nothing deleted can be restored.
+  // Doing this synchronously also means any edit made while the
+  // storage clear is in flight belongs to the blank tree and is
+  // queued behind the clear in saveChain, so it cannot write a
+  // deleted tree back.
+  var fresh = buildTree("新しいツリー", "中心の問いを書く");
+  trees = [{ id: uid(), title: fresh.title, nodes: cloneNodes(fresh.nodes),
+             selectedId: fresh.selectedId, updatedAt: new Date().toISOString(),
+             persisted: false }];
+  activeTreeId = trees[0].id;
+  state = fresh;
+  undoStack = [];
+  redoStack = [];
+  renamingTreeId = null;
+  render();
+  fitView();
+  // Queue behind any in-flight save so the deletion wins. Both
+  // storages are cleared; when IndexedDB was never usable this
+  // session, clearing the fallback alone is a complete deletion.
+  saveChain = saveChain.then(function(){
+    return idbRequest(DB_TREES, "readwrite", function(store){ return store.clear(); })
+      .then(function(){
+        return idbRequest(DB_META, "readwrite", function(store){ return store.clear(); });
+      })
+      .then(function(){
+        return idbRequest(DB_STORE, "readwrite", function(store){ return store.delete(DB_KEY); });
+      })
+      .then(function(){ return true; })
+      .catch(function(){ return false; });
+  }).then(function(idbCleared){
+    var lsCleared = lsRemove();
+    if (!idbCleared && idbUsable) throw new Error("IndexedDB clear failed");
+    if (!idbCleared && !lsCleared) throw new Error("clear failed");
+    renderTreeList();
+    setSaveStatus("保存データを削除し、画面も空白に戻しました。編集すると再び自動保存されます");
+    toast("保存データを削除しました");
+  }).catch(function(){
+    setSaveStatus("保存データを削除できませんでした", true);
+    toast("保存データを削除できませんでした");
+  });
+}
+window.addEventListener("pagehide", function(){ if (pendingSave && dbReady) flushAutosave(); });
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden" && pendingSave && dbReady) flushAutosave();
+});
+
+/* ================= layout ================= */
+function textHeight(text, isRoot){
+  var innerW = NODE_W - 24, lines = 1, lineW = 0;
+  var chars = String(text || "（無題）").split("");
+  for (var i=0;i<chars.length;i++){
+    var cw = chars[i].charCodeAt(0) > 255 ? 14.5 : 8;
+    if (lineW + cw > innerW){ lines++; lineW = cw; } else lineW += cw;
+  }
+  return Math.max(52, Math.min(150, lines * 21 + 30));
+}
+function needsMeta(node){
+  var kids = childrenOf(node.id);
+  return kids.length > 0 && (!(node.mece.noGaps && node.mece.noOverlap) || node.collapsed);
+}
+function ownHeight(node){
+  return textHeight(node.text, node.parentId === null) + (needsMeta(node) ? 28 : 0);
+}
+function computeLayout(){
+  layout = {};
+  var root = rootNode(); if (!root) return;
+  function subtreeH(node){
+    var own = ownHeight(node);
+    var kids = node.collapsed ? [] : childrenOf(node.id);
+    if (!kids.length) return own;
+    var sum = 0;
+    kids.forEach(function(k,i){ sum += subtreeH(k) + (i ? GAP_Y : 0); });
+    return Math.max(own, sum);
+  }
+  function place(node, depth, top){
+    var own = ownHeight(node);
+    var total = subtreeH(node);
+    layout[node.id] = { x: depth * (NODE_W + GAP_X), y: top + (total - own) / 2, h: own, depth: depth };
+    var kids = node.collapsed ? [] : childrenOf(node.id);
+    var childTop = top + (total - kids.reduce(function(s,k,i){ return s + subtreeH(k) + (i?GAP_Y:0); }, 0)) / 2;
+    kids.forEach(function(k){
+      place(k, depth + 1, childTop);
+      childTop += subtreeH(k) + GAP_Y;
+    });
+  }
+  place(root, 0, 0);
+  var maxX = 0, maxY = 0;
+  Object.keys(layout).forEach(function(id){
+    maxX = Math.max(maxX, layout[id].x + NODE_W);
+    maxY = Math.max(maxY, layout[id].y + layout[id].h);
+  });
+  bounds = { w: maxX, h: maxY };
+}
+
+/* ================= render ================= */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function render(){
+  computeLayout();
+  var root = rootNode();
+  var html = '<svg class="edges" width="' + bounds.w + '" height="' + bounds.h + '" aria-hidden="true">';
+  state.nodes.forEach(function(n){
+    if (!n.parentId || !layout[n.id] || !layout[n.parentId]) return;
+    var p = layout[n.parentId], c = layout[n.id];
+    var x1 = p.x + NODE_W, y1 = p.y + p.h/2, x2 = c.x, y2 = c.y + c.h/2, mx = (x1 + x2) / 2;
+    html += '<path class="edge" d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2 + '"/>';
+  });
+  html += "</svg>";
+  state.nodes.forEach(function(n){
+    var pos = layout[n.id]; if (!pos) return;
+    var kids = childrenOf(n.id);
+    var isRoot = n.parentId === null;
+    var meceNg = kids.length > 0 && !(n.mece.noGaps && n.mece.noOverlap);
+    var hiddenCount = n.collapsed ? descendantsOf(n.id).length : 0;
+    html += '<div class="node' + (isRoot ? " root" : "") + (n.id === state.selectedId ? " selected" : "") + '"'
+      + ' data-id="' + n.id + '" role="treeitem" tabindex="0"'
+      + ' aria-selected="' + (n.id === state.selectedId) + '"'
+      + (kids.length ? ' aria-expanded="' + (!n.collapsed) + '"' : "")
+      + ' aria-label="' + esc(n.text || "無題") + (meceNg ? "、MECE未確認" : "") + '"'
+      + ' style="left:' + pos.x + 'px;top:' + pos.y + 'px;height:' + pos.h + 'px">'
+      + '<div class="node-text">' + esc(n.text || "（無題）") + "</div>";
+    if (meceNg || hiddenCount){
+      html += '<div class="node-meta">';
+      if (meceNg) html += '<span class="pill warn">! MECE未確認</span>';
+      if (hiddenCount) html += '<span class="pill hidden-count">+' + hiddenCount + " 件を隠しています</span>";
+      html += "</div>";
+    }
+    if (state.nodes.length < MAX_NODES)
+      html += '<button class="node-add" type="button" data-add="' + n.id + '" aria-label="子を追加" title="子を追加">+</button>';
+    if (kids.length)
+      html += '<button class="node-toggle" type="button" data-toggle="' + n.id + '" aria-label="'
+        + (n.collapsed ? "展開する" : "折りたたむ") + '" title="' + (n.collapsed ? "展開" : "折りたたむ") + '">'
+        + (n.collapsed ? "›" : "‹") + "</button>";
+    html += "</div>";
+  });
+  world.innerHTML = html;
+  world.style.width = bounds.w + "px";
+  world.style.height = bounds.h + "px";
+  applyView();
+  renderPanel();
+  renderToolbar();
+  renderTreeList();
+}
+function applyView(){
+  world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.zoom + ")";
+  $("zoomLabel").textContent = Math.round(view.zoom * 100) + "%";
+}
+function renderToolbar(){
+  if (document.activeElement !== $("treeTitle")) $("treeTitle").value = state.title;
+  $("btnUndo").disabled = !undoStack.length;
+  $("btnRedo").disabled = !redoStack.length;
+  $("nodeCount").textContent = state.nodes.length + " / " + MAX_NODES + " ノード";
+  var ng = meceUnresolved().length;
+  var btn = $("btnMece");
+  btn.hidden = ng === 0;
+  if (ng) btn.textContent = "MECE未確認：" + ng + "件";
+}
+function renderPanel(){
+  var n = selected(); if (!n) return;
+  var ta = $("nodeText");
+  if (document.activeElement !== ta) ta.value = n.text;
+  var isRoot = n.parentId === null;
+  var kids = childrenOf(n.id);
+  var siblings = isRoot ? [] : childrenOf(n.parentId);
+  var idx = siblings.indexOf(n);
+  var full = state.nodes.length >= MAX_NODES;
+  $("btnAddChild").disabled = full;
+  $("btnAddChild").title = full ? "ノード数の上限（" + MAX_NODES + "）に達しています" : "子を追加 (Tab)";
+  $("btnAddSibling").disabled = isRoot || full;
+  $("btnMoveUp").disabled = isRoot || idx <= 0;
+  $("btnMoveDown").disabled = isRoot || idx < 0 || idx >= siblings.length - 1;
+  var parent = isRoot ? null : nodeById(n.parentId);
+  $("btnPromote").disabled = !parent || parent.parentId === null;
+  $("btnPromote").title = $("btnPromote").disabled ? "これ以上上の階層へは移動できません" : "1つ上の階層へ移動します";
+  $("btnCollapse").disabled = kids.length === 0;
+  $("btnCollapse").textContent = n.collapsed ? "展開する" : "折りたたむ";
+  $("btnDelete").disabled = isRoot;
+  $("btnDelete").title = isRoot ? "ルートノードは削除できません" : "";
+
+  var sec = $("meceSection");
+  if (kids.length === 0){
+    sec.innerHTML = '<h2>MECEチェック</h2><div class="leaf-note">子を追加すると、このノードの分解が「漏れなく・重複なく」できているか確認する欄がここに出ます</div>';
+    return;
+  }
+  var done = n.mece.noGaps && n.mece.noOverlap;
+  sec.innerHTML =
+    '<h2>MECEチェック</h2><div class="mece-box">'
+    + "<h3>分解の確認</h3>"
+    + "<p>「" + esc(n.text || "無題") + "」の子 " + kids.length + " 件について確認します</p>"
+    + '<label class="check-row' + (n.mece.noGaps ? " done" : "") + '"><input type="checkbox" id="meceNoGaps"'
+    + (n.mece.noGaps ? " checked" : "") + ">漏れはないか</label>"
+    + '<label class="check-row' + (n.mece.noOverlap ? " done" : "") + '"><input type="checkbox" id="meceNoOverlap"'
+    + (n.mece.noOverlap ? " checked" : "") + ">重なりはないか</label>"
+    + '<textarea id="meceMemo" maxlength="500" placeholder="気づきをメモ（例：仕様変更と手戻りは重なるかも）" aria-label="MECEメモ">'
+    + esc(n.mece.memo) + "</textarea>"
+    + '<div class="char-count"><span id="memoCount">' + n.mece.memo.length + "</span> / 500</div>"
+    + '<div class="mece-status ' + (done ? "ok" : "ng") + '">'
+    + (done ? "✓ MECE確認済みです" : "! まだ確認が終わっていません") + "</div>"
+    + "</div>";
+  $("meceNoGaps").addEventListener("change", function(e){
+    pushHistory(); n.mece.noGaps = e.target.checked; render();
+  });
+  $("meceNoOverlap").addEventListener("change", function(e){
+    pushHistory(); n.mece.noOverlap = e.target.checked; render();
+  });
+  var memo = $("meceMemo"), memoBefore = null;
+  memo.addEventListener("focus", function(){ memoBefore = snapshot(); });
+  memo.addEventListener("input", function(){
+    n.mece.memo = memo.value;
+    $("memoCount").textContent = memo.value.length;
+    scheduleAutosave();
+  });
+  memo.addEventListener("blur", function(){
+    if (memoBefore && memoBefore !== snapshot()){ undoStack.push(memoBefore); redoStack = []; renderToolbar(); }
+    memoBefore = null;
+  });
+}
+
+/* ================= view ================= */
+function fitView(){
+  var r = canvasWrap.getBoundingClientRect();
+  if (!bounds.w || !r.width) return;
+  var zoom = Math.min((r.width - 56) / bounds.w, (r.height - 56) / bounds.h, 1.15);
+  view.zoom = Math.max(0.08, zoom);
+  view.x = (r.width - bounds.w * view.zoom) / 2;
+  view.y = Math.max(20, (r.height - bounds.h * view.zoom) / 2);
+  applyView();
+}
+function centerOn(id){
+  var pos = layout[id]; if (!pos) return;
+  var r = canvasWrap.getBoundingClientRect();
+  if (view.zoom < 0.65) view.zoom = 0.85;
+  view.x = r.width / 2 - (pos.x + NODE_W / 2) * view.zoom;
+  view.y = r.height / 2 - (pos.y + pos.h / 2) * view.zoom;
+  applyView();
+}
+function setZoom(z, cx, cy){
+  var r = canvasWrap.getBoundingClientRect();
+  if (cx === undefined){ cx = r.width / 2; cy = r.height / 2; }
+  var nz = Math.max(0.08, Math.min(2.2, z));
+  view.x = cx - (cx - view.x) * (nz / view.zoom);
+  view.y = cy - (cy - view.y) * (nz / view.zoom);
+  view.zoom = nz;
+  applyView();
+}
+
+/* ================= mutations ================= */
+function select(id, center){
+  state.selectedId = id;
+  render();
+  if (center) centerOn(id);
+}
+function addChild(parentId){
+  if (state.nodes.length >= MAX_NODES){ toast("ノード数の上限（" + MAX_NODES + "）に達しています"); return; }
+  var parent = nodeById(parentId); if (!parent) return;
+  pushHistory();
+  parent.collapsed = false;
+  var node = mkNode(parentId, childrenOf(parentId).length, "新しい項目");
+  state.nodes.push(node);
+  state.selectedId = node.id;
+  render();
+  startInlineEdit(node.id, true);
+}
+function addSibling(id){
+  var n = nodeById(id); if (!n || n.parentId === null) return;
+  if (state.nodes.length >= MAX_NODES){ toast("ノード数の上限（" + MAX_NODES + "）に達しています"); return; }
+  pushHistory();
+  var sibs = childrenOf(n.parentId);
+  var node = mkNode(n.parentId, n.order + 1, "新しい項目");
+  sibs.forEach(function(s){ if (s.order > n.order) s.order += 1; });
+  state.nodes.push(node);
+  normalizeOrders(n.parentId);
+  state.selectedId = node.id;
+  render();
+  startInlineEdit(node.id, true);
+}
+function deleteNode(id){
+  var n = nodeById(id); if (!n || n.parentId === null) return;
+  var desc = descendantsOf(id);
+  var doDelete = function(){
+    pushHistory();
+    var remove = {};
+    remove[id] = true;
+    desc.forEach(function(d){ remove[d.id] = true; });
+    var parentId = n.parentId;
+    state.nodes = state.nodes.filter(function(x){ return !remove[x.id]; });
+    normalizeOrders(parentId);
+    state.selectedId = parentId;
+    render();
+    toast("削除しました（元に戻すで復元できます）");
+  };
+  if (desc.length){
+    openConfirm("このノードを削除しますか",
+      "「" + (n.text || "無題") + "」と、その下の " + desc.length + " 件も一緒に消えます。元に戻す（Ctrl+Z）でも復元できます",
+      "削除する", doDelete, true);
+  } else doDelete();
+}
+function moveSibling(id, dir){
+  var n = nodeById(id); if (!n || n.parentId === null) return;
+  var sibs = childrenOf(n.parentId), idx = sibs.indexOf(n), to = idx + dir;
+  if (to < 0 || to >= sibs.length) return;
+  pushHistory();
+  var other = sibs[to], tmp = n.order; n.order = other.order; other.order = tmp;
+  render();
+}
+function promote(id){
+  var n = nodeById(id); if (!n || n.parentId === null) return;
+  var parent = nodeById(n.parentId);
+  if (!parent || parent.parentId === null) return;
+  pushHistory();
+  var oldParent = n.parentId;
+  n.parentId = parent.parentId;
+  n.order = parent.order + 0.5;
+  normalizeOrders(oldParent);
+  normalizeOrders(n.parentId);
+  render();
+  toast("1つ上の階層へ移動しました");
+}
+function toggleCollapse(id){
+  var n = nodeById(id); if (!n || !childrenOf(id).length) return;
+  pushHistory();
+  n.collapsed = !n.collapsed;
+  render();
+}
+function replaceTree(newState, message){
+  pushHistory();
+  state = newState;
+  render();
+  fitView();
+  if (message) toast(message);
+}
+
+/* ================= inline edit ================= */
+var editingId = null;
+function startInlineEdit(id, selectAll){
+  var n = nodeById(id), pos = layout[id];
+  if (!n || !pos) return;
+  endInlineEdit(false);
+  editingId = id;
+  var ta = document.createElement("textarea");
+  ta.className = "inline-editor";
+  ta.value = n.text;
+  ta.maxLength = 200;
+  ta.style.left = pos.x + "px";
+  ta.style.top = pos.y + "px";
+  ta.style.height = Math.max(pos.h, 56) + "px";
+  ta.setAttribute("aria-label", "ノードのテキストを編集");
+  world.appendChild(ta);
+  ta.focus();
+  if (selectAll) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
+  ta.addEventListener("keydown", function(e){
+    e.stopPropagation();
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); endInlineEdit(true); }
+    else if (e.key === "Escape"){ e.preventDefault(); endInlineEdit(false); }
+  });
+  ta.addEventListener("blur", function(){ if (editingId === id) endInlineEdit(true); });
+  ta.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+}
+function endInlineEdit(commit){
+  if (!editingId) return;
+  var ta = world.querySelector(".inline-editor");
+  var n = nodeById(editingId);
+  var id = editingId;
+  editingId = null;
+  if (ta && n && commit){
+    var val = ta.value.trim() || n.text;
+    if (val !== n.text){ pushHistory(); n.text = val; }
+  }
+  if (ta) ta.remove();
+  render();
+  var el = world.querySelector('[data-id="' + id + '"]');
+  if (el && document.activeElement === document.body) el.focus({ preventScroll: true });
+}
+
+/* ================= pointer: pan / drag ================= */
+var drag = null;   // {type:'pan'|'node', ...}
+canvasWrap.addEventListener("pointerdown", function(e){
+  if (e.button !== undefined && e.button !== 0) return;
+  if (e.target.closest(".inline-editor")) return;
+  var addBtn = e.target.closest("[data-add]");
+  var toggleBtn = e.target.closest("[data-toggle]");
+  if (addBtn){ e.stopPropagation(); addChild(addBtn.getAttribute("data-add")); return; }
+  if (toggleBtn){ e.stopPropagation(); toggleCollapse(toggleBtn.getAttribute("data-toggle")); return; }
+  var nodeEl = e.target.closest(".node");
+  canvasWrap.setPointerCapture(e.pointerId);
+  if (nodeEl){
+    drag = { type:"node", id: nodeEl.getAttribute("data-id"),
+             startX: e.clientX, startY: e.clientY, active:false, target:null };
+  } else {
+    drag = { type:"pan", startX: e.clientX, startY: e.clientY, vx: view.x, vy: view.y, moved:false };
+    canvasWrap.classList.add("panning");
+  }
+});
+canvasWrap.addEventListener("pointermove", function(e){
+  if (!drag) return;
+  if (drag.type === "pan"){
+    var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.x = drag.vx + dx; view.y = drag.vy + dy;
+    applyView();
+    return;
+  }
+  var node = nodeById(drag.id);
+  if (!drag.active){
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
+    if (!node || node.parentId === null){ drag = null; return; }  // root cannot move
+    drag.active = true;
+    var src = world.querySelector('[data-id="' + drag.id + '"]');
+    if (src) src.classList.add("drag-source");
+    drag.ghost = document.createElement("div");
+    drag.ghost.className = "drag-ghost";
+    drag.ghost.textContent = node.text || "（無題）";
+    document.body.appendChild(drag.ghost);
+    drag.hint = document.createElement("div");
+    drag.hint.className = "drop-hint";
+    drag.hint.hidden = true;
+    document.body.appendChild(drag.hint);
+  }
+  drag.ghost.style.left = (e.clientX + 14) + "px";
+  drag.ghost.style.top = (e.clientY + 14) + "px";
+  drag.target = dropTargetAt(e.clientX, e.clientY, drag.id);
+  world.querySelectorAll(".node").forEach(function(el){
+    el.classList.remove("drop-child", "drop-before", "drop-after");
+  });
+  if (drag.target){
+    var el = world.querySelector('[data-id="' + drag.target.id + '"]');
+    if (el) el.classList.add("drop-" + drag.target.mode);
+    var t = nodeById(drag.target.id);
+    drag.hint.textContent = drag.target.mode === "child"
+      ? "「" + (t.text || "無題") + "」の子にする"
+      : "「" + (t.text || "無題") + "」の" + (drag.target.mode === "before" ? "前" : "後") + "へ";
+    drag.hint.hidden = false;
+    drag.hint.style.left = (e.clientX + 14) + "px";
+    drag.hint.style.top = (e.clientY - 34) + "px";
+  } else {
+    drag.hint.hidden = true;
+  }
+});
+function dropTargetAt(clientX, clientY, dragId){
+  var els = world.querySelectorAll(".node");
+  for (var i = 0; i < els.length; i++){
+    var id = els[i].getAttribute("data-id");
+    if (id === dragId || isAncestor(dragId, id)) continue;
+    var r = els[i].getBoundingClientRect();
+    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) continue;
+    var target = nodeById(id);
+    var ratio = (clientY - r.top) / r.height;
+    var mode = ratio < 0.3 ? "before" : ratio > 0.7 ? "after" : "child";
+    if (target.parentId === null && mode !== "child") mode = "child";
+    return { id: id, mode: mode };
+  }
+  return null;
+}
+function applyDrop(dragId, target){
+  var n = nodeById(dragId), t = nodeById(target.id);
+  if (!n || !t || n.parentId === null) return;
+  if (target.id === dragId || isAncestor(dragId, target.id)) return;
+  pushHistory();
+  var oldParent = n.parentId;
+  if (target.mode === "child"){
+    n.parentId = t.id;
+    n.order = childrenOf(t.id).filter(function(x){ return x.id !== n.id; }).length;
+    t.collapsed = false;
+  } else {
+    n.parentId = t.parentId;
+    var sibs = childrenOf(t.parentId).filter(function(x){ return x.id !== n.id; });
+    var idx = sibs.indexOf(t) + (target.mode === "after" ? 1 : 0);
+    sibs.splice(idx, 0, n);
+    sibs.forEach(function(s, i){ s.order = i; });
+  }
+  if (oldParent !== n.parentId) normalizeOrders(oldParent);
+  normalizeOrders(n.parentId);
+  state.selectedId = n.id;
+  render();
+  toast("移動しました");
+}
+function endDrag(e, cancelled){
+  if (!drag) return;
+  var d = drag; drag = null;
+  canvasWrap.classList.remove("panning");
+  if (d.type === "node"){
+    if (d.active){
+      if (d.ghost) d.ghost.remove();
+      if (d.hint) d.hint.remove();
+      if (!cancelled && d.target) applyDrop(d.id, d.target);
+      else render();
+    } else if (!cancelled){
+      select(d.id);
+    }
+  }
+}
+canvasWrap.addEventListener("pointerup", function(e){ endDrag(e, false); });
+canvasWrap.addEventListener("pointercancel", function(e){ endDrag(e, true); });
+canvasWrap.addEventListener("dblclick", function(e){
+  var nodeEl = e.target.closest(".node");
+  if (nodeEl){ select(nodeEl.getAttribute("data-id")); startInlineEdit(nodeEl.getAttribute("data-id"), true); }
+});
+canvasWrap.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var r = canvasWrap.getBoundingClientRect();
+  setZoom(view.zoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX - r.left, e.clientY - r.top);
+}, { passive:false });
+
+/* ================= keyboard ================= */
+document.addEventListener("keydown", function(e){
+  if ($("appView").hidden) return;
+  var tag = (document.activeElement || {}).tagName;
+  var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  var mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === "z"){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === "y"){ e.preventDefault(); redo(); return; }
+  if (typing || !$("modalBack").hidden) return;
+  var n = selected(); if (!n) return;
+  if (e.key === "Enter" && e.shiftKey){ e.preventDefault(); addSibling(n.id); }
+  else if (e.key === "Enter" || e.key === "F2"){ e.preventDefault(); startInlineEdit(n.id, true); }
+  else if (e.key === "Tab"){ e.preventDefault(); addChild(n.id); }
+  else if (e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); deleteNode(n.id); }
+  else if (e.key === " "){ e.preventDefault(); toggleCollapse(n.id); }
+  else if (e.key === "?"){ openHelp(); }
+  else if (e.key.indexOf("Arrow") === 0){
+    e.preventDefault();
+    var next = null;
+    if (e.key === "ArrowLeft" && n.parentId) next = nodeById(n.parentId);
+    else if (e.key === "ArrowRight"){
+      var kids = n.collapsed ? [] : childrenOf(n.id);
+      if (kids.length) next = kids[0];
+    } else if (n.parentId){
+      var sibs = childrenOf(n.parentId), i = sibs.indexOf(n);
+      next = sibs[i + (e.key === "ArrowDown" ? 1 : -1)] || null;
+    }
+    if (next){
+      select(next.id);
+      var el = world.querySelector('[data-id="' + next.id + '"]');
+      if (el) el.focus({ preventScroll:true });
+    }
+  }
+});
+
+/* ================= export ================= */
+function safeFilename(name){
+  return (name || "ロジカルツリー").replace(/[\\/:*?"<>|]/g, "_").trim() || "ロジカルツリー";
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function download(blob, filename){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function wrapText(ctx, text, maxW){
+  var lines = [], line = "";
+  String(text || "（無題）").split("").forEach(function(ch){
+    if (ctx.measureText(line + ch).width > maxW && line){ lines.push(line); line = ch; }
+    else line += ch;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+function exportPng(theme, onDone){
+  var navy = theme === "navy";
+  var palette = navy
+    ? { bg:"#040f1e", title:"#f0f5fd", edge:"#8fb0d9",
+        node:"#091b33", nodeLine:"#2c4e7f", nodeText:"#f0f5fd",
+        root:"#a8ccff", rootLine:"#a8ccff", rootText:"#040f1e" }
+    : { bg:"#ffffff", title:"#0a1f3d", edge:"#6d89ad",
+        node:"#ffffff", nodeLine:"#a9c2e2", nodeText:"#0a1f3d",
+        root:"#174a8f", rootLine:"#174a8f", rootText:"#ffffff" };
+  computeLayout();
+  var pad = 44, titleH = 52;
+  var W = bounds.w + pad * 2, H = bounds.h + pad * 2 + titleH;
+  var scale = 2;
+  if (Math.max(W, H) * scale > 8000) scale = Math.max(0.5, 8000 / Math.max(W, H));
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+  var ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = palette.title;
+  ctx.font = '700 22px system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.fillText(state.title, pad, pad + 6);
+  ctx.translate(pad, pad + titleH);
+  // edges
+  ctx.strokeStyle = palette.edge; ctx.lineWidth = 1.8;
+  state.nodes.forEach(function(n){
+    if (!n.parentId || !layout[n.id] || !layout[n.parentId]) return;
+    var p = layout[n.parentId], c = layout[n.id];
+    var x1 = p.x + NODE_W, y1 = p.y + p.h/2, x2 = c.x, y2 = c.y + c.h/2, mx = (x1+x2)/2;
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2); ctx.stroke();
+  });
+  // nodes
+  state.nodes.forEach(function(n){
+    var pos = layout[n.id]; if (!pos) return;
+    var isRoot = n.parentId === null;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pos.x, pos.y, NODE_W, pos.h, 14);
+    else ctx.rect(pos.x, pos.y, NODE_W, pos.h);
+    ctx.fillStyle = isRoot ? palette.root : palette.node; ctx.fill();
+    ctx.strokeStyle = isRoot ? palette.rootLine : palette.nodeLine; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = isRoot ? palette.rootText : palette.nodeText;
+    ctx.font = (isRoot ? "700 15.5px" : "600 14.5px") + ' system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
+    var lines = wrapText(ctx, n.text, NODE_W - 24);
+    var startY = pos.y + (pos.h - (needsMeta(n) ? 28 : 0))/2 - (lines.length - 1) * 10.5 + 5;
+    lines.forEach(function(line, i){ ctx.fillText(line, pos.x + 12, startY + i * 21); });
+  });
+  canvas.toBlob(function(blob){
+    if (!blob){
+      toast("画像の作成に失敗しました");
+      if (onDone) onDone();
+      return;
+    }
+    download(blob, safeFilename(state.title) + "_" + todayStr() + ".png");
+    toast(scale < 2 ? "大きいため倍率を下げて画像を保存しました" : "画像を保存しました");
+    if (onDone) onDone();
+  }, "image/png");
+}
+function openImageExport(onDone){
+  var preview = function(kind){
+    return '<span class="export-preview ' + kind + '" aria-hidden="true">'
+      + '<i class="pv-root"></i><i class="pv-line"></i>'
+      + '<i class="pv-child pv-a"></i><i class="pv-child pv-b"></i></span>';
+  };
+  openModal("<h2>画像で保存</h2><p>背景を選んでください。どちらもPNG画像として保存されます</p>"
+    + '<div class="export-options">'
+    + '<button class="export-option" type="button" data-image-theme="navy">'
+    + preview("navy")
+    + "<strong>ネイビー背景</strong><span>アプリ画面と同じ、濃いネイビーの背景で保存します</span></button>"
+    + '<button class="export-option" type="button" data-image-theme="light">'
+    + preview("light")
+    + "<strong>白背景</strong><span>今まで通り、印刷や資料に貼りやすい明るい背景です</span></button>"
+    + "</div>"
+    + '<div class="modal-actions"><button class="btn" id="mCancel" type="button">'
+    + (onDone ? "戻る" : "キャンセル") + "</button></div>");
+  $("mCancel").addEventListener("click", function(){
+    if (onDone) onDone(); else closeModal();
+  });
+  $("modalBox").querySelectorAll("[data-image-theme]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var theme = btn.getAttribute("data-image-theme");
+      closeModal();
+      exportPng(theme, onDone);
+    });
+  });
+}
+function exportJson(){
+  var data = { version:1, title: state.title, updatedAt: new Date().toISOString(),
+               selectedId: state.selectedId, nodes: state.nodes };
+  download(new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }),
+           safeFilename(state.title) + "_" + todayStr() + ".json");
+  toast("JSONを書き出しました");
+}
+/* Validate tree data from JSON import or IndexedDB restore.
+   Returns a normalized {title, nodes, selectedId}, or null. */
+function normalizeTreeData(data, fallbackTitle){
+  if (!data || !Array.isArray(data.nodes) || !data.nodes.length) return null;
+  if (data.nodes.length > MAX_NODES) return null;
+  var ids = {}, roots = 0, ok = true;
+  data.nodes.forEach(function(n){
+    if (!n || typeof n.id !== "string" || !n.id || ids[n.id]) ok = false;
+    else ids[n.id] = true;
+    if (n && n.parentId === null) roots++;
+  });
+  data.nodes.forEach(function(n){
+    if (!n) return;
+    if (n.parentId !== null && (typeof n.parentId !== "string" || !ids[n.parentId])) ok = false;
+    if (typeof n.text !== "string" || n.text.length > 200) ok = false;
+  });
+  if (!ok || roots !== 1) return null;
+  var nodes = data.nodes.map(function(n){
+    return { id:n.id, parentId:n.parentId,
+             order: typeof n.order === "number" && isFinite(n.order) ? n.order : 0,
+             text:n.text, collapsed: !!n.collapsed,
+             mece:{ noGaps: !!(n.mece && n.mece.noGaps), noOverlap: !!(n.mece && n.mece.noOverlap),
+                    memo: n.mece && typeof n.mece.memo === "string" ? n.mece.memo.slice(0,500) : "" } };
+  });
+  var root = nodes.filter(function(n){ return n.parentId === null; })[0];
+  // Every node must be reachable from the root (rejects cycles and
+  // disconnected fragments that parent checks alone would pass).
+  var children = {};
+  nodes.forEach(function(n){
+    if (n.parentId !== null) (children[n.parentId] = children[n.parentId] || []).push(n);
+  });
+  var seen = {}, stack = [root], count = 0;
+  while (stack.length){
+    var cur = stack.pop();
+    if (seen[cur.id]) continue;
+    seen[cur.id] = true;
+    count++;
+    (children[cur.id] || []).forEach(function(k){ stack.push(k); });
+  }
+  if (count !== nodes.length) return null;
+  return {
+    title: typeof data.title === "string" && data.title ? data.title.slice(0,80) : (fallbackTitle || "読み込んだツリー"),
+    nodes: nodes,
+    selectedId: typeof data.selectedId === "string" && ids[data.selectedId] ? data.selectedId : root.id
+  };
+}
+function importJson(file){
+  file.text().then(function(text){
+    var data;
+    try { data = JSON.parse(text); } catch (err){ toast("JSONとして読み込めませんでした"); return; }
+    if (!data || !Array.isArray(data.nodes) || !data.nodes.length){ toast("ツリーのデータが見つかりませんでした"); return; }
+    if (data.nodes.length > MAX_NODES){ toast("ノード数が上限（" + MAX_NODES + "）を超えているため読み込めません"); return; }
+    var imported = normalizeTreeData(data);
+    if (!imported){ toast("データの形式が正しくないため読み込めませんでした"); return; }
+    openAsNewTree(imported, {
+      persist: true,
+      message: "JSONを読み込みました",
+      newMessage: "JSONを新しいツリーとして読み込みました",
+      confirmTitle: "JSONを読み込みますか",
+      replaceWhat: "読み込んだ内容"
+    });
+  });
+}
+
+/* ================= modal / toast ================= */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function openModal(html){
+  $("modalBox").innerHTML = html;
+  $("modalBack").hidden = false;
+  var first = $("modalBox").querySelector("button, textarea");
+  if (first) first.focus();
+}
+function closeModal(){ $("modalBack").hidden = true; $("modalBox").innerHTML = ""; }
+$("modalBack").addEventListener("pointerdown", function(e){ if (e.target === $("modalBack")) closeModal(); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !$("modalBack").hidden) closeModal();
+});
+function openConfirm(title, body, okLabel, onOk, danger){
+  openModal("<h2>" + esc(title) + "</h2><p>" + esc(body) + "</p>"
+    + '<div class="modal-actions">'
+    + '<button class="btn" id="mCancel" type="button">キャンセル</button>'
+    + '<button class="btn ' + (danger ? "danger" : "primary") + '" id="mOk" type="button">' + esc(okLabel) + "</button>"
+    + "</div>");
+  $("mCancel").addEventListener("click", closeModal);
+  $("mOk").addEventListener("click", function(){ closeModal(); onOk(); });
+}
+function confirmReplace(title, body, onOk){
+  openModal("<h2>" + esc(title) + "</h2><p>" + esc(body)
+    + "。自動保存データも置き換わるため、書き出していない内容は元に戻せません</p>"
+    + '<div class="modal-actions">'
+    + '<button class="btn" id="mJson" type="button">先にJSONを書き出す</button>'
+    + '<button class="btn" id="mPng" type="button">先に画像で保存</button>'
+    + '<button class="btn" id="mCancel" type="button">キャンセル</button>'
+    + '<button class="btn primary" id="mOk" type="button">置き換える</button>'
+    + "</div>");
+  $("mJson").addEventListener("click", exportJson);
+  $("mPng").addEventListener("click", function(){
+    openImageExport(function(){ confirmReplace(title, body, onOk); });
+  });
+  $("mCancel").addEventListener("click", closeModal);
+  $("mOk").addEventListener("click", function(){ closeModal(); onOk(); });
+}
+function openTemplates(){
+  var full = trees.length >= MAX_TREES;
+  var html = "<h2>テンプレート</h2><p>" + (full
+    ? "ツリーが上限（" + MAX_TREES + "つ）に達しています。選ぶと、今のツリーがその形に置き換わります"
+    : "選ぶと、新しいツリーとして開きます。今のツリーはそのまま残ります")
+    + "</p><div class=\"template-list\">";
+  TEMPLATES.forEach(function(t){
+    html += '<button class="template-item" type="button" data-template="' + t.key + '"><strong>'
+      + esc(t.name) + "</strong><span>" + esc(t.desc) + "</span></button>";
+  });
+  html += '</div><div class="modal-actions"><button class="btn" id="mCancel" type="button">キャンセル</button></div>';
+  openModal(html);
+  $("mCancel").addEventListener("click", closeModal);
+  $("modalBox").querySelectorAll("[data-template]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = TEMPLATES.filter(function(x){ return x.key === btn.getAttribute("data-template"); })[0];
+      closeModal();
+      openAsNewTree(t.make(), {
+        persist: true,
+        message: "「" + t.name + "」を作成しました",
+        newMessage: "「" + t.name + "」を新しいツリーとして作成しました",
+        confirmTitle: "「" + t.name + "」で作り直しますか",
+        replaceWhat: "「" + t.name + "」"
+      });
+    });
+  });
+}
+function openSamples(){
+  var items = [
+    { key:"why", name:"本番障害の原因分析", desc:"なぜなぜ分析：発生の要因と、検知・復旧の遅れを掘り下げる" },
+    { key:"decision", name:"新しいサービスのDB選定", desc:"意思決定：3つの選択肢をメリット・デメリット・リスクで比べる" },
+    { key:"plan", name:"通知機能の要件分解", desc:"企画の骨格：課題・ターゲット・解決策・実現方法を具体化する" }
+  ];
+  var full = trees.length >= MAX_TREES;
+  var html = "<h2>サンプル</h2><p>3層構成のサンプルです。開いたあと、そのまま自分の課題に書き換えられます。"
+    + (full
+      ? "ツリーが上限（" + MAX_TREES + "つ）に達しているため、開くと今のツリーが置き換わります"
+      : "新しいツリーとして開くので、今のツリーはそのまま残ります")
+    + "</p><div class=\"template-list\">";
+  items.forEach(function(t){
+    var count = SAMPLES[t.key]().nodes.length;
+    html += '<button class="template-item" type="button" data-open-sample="' + t.key + '"><strong>'
+      + esc(t.name) + "</strong><span>" + esc(t.desc) + "（3層・" + count + "ノード）</span></button>";
+  });
+  html += '</div><div class="modal-actions"><button class="btn" id="mCancel" type="button">キャンセル</button></div>';
+  openModal(html);
+  $("mCancel").addEventListener("click", closeModal);
+  $("modalBox").querySelectorAll("[data-open-sample]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      closeModal();
+      openSample(btn.getAttribute("data-open-sample"));
+    });
+  });
+}
+
+function openHelp(){
+  var rows = [
+    ["<kbd>Enter</kbd> / <kbd>F2</kbd>", "テキストを編集"],
+    ["<kbd>Tab</kbd>", "子を追加"],
+    ["<kbd>Shift</kbd> + <kbd>Enter</kbd>", "兄弟を追加"],
+    ["<kbd>Delete</kbd>", "削除"],
+    ["矢印キー", "選択を移動（左＝親、右＝最初の子、上下＝兄弟）"],
+    ["<kbd>Space</kbd>", "折りたたみ・展開"],
+    ["<kbd>Ctrl</kbd> + <kbd>Z</kbd>", "元に戻す"],
+    ["<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>", "やり直す"],
+    ["ドラッグ", "並べ替え・別の親へ移動（上端＝前、下端＝後、中央＝子にする）"]
+  ];
+  openModal("<h2>使い方とショートカット</h2>"
+    + "<p>ノードを足して分解し、子を持つノードごとにMECEチェックで「漏れ」と「重なり」を確認します。左メニューで最大10つのツリーを切り替えられます。編集内容はこのブラウザに自動保存され、別の端末へはJSONの書き出し・読み込みで移せます</p>"
+    + '<table class="keys">' + rows.map(function(r){
+        return "<tr><td>" + r[0] + "</td><td>" + esc(r[1]) + "</td></tr>";
+      }).join("") + "</table>"
+    + '<div class="modal-actions"><button class="btn primary" id="mCancel" type="button">閉じる</button></div>');
+  $("mCancel").addEventListener("click", closeModal);
+}
+
+
+/* ================= multiple trees (left menu) ================= */
+var MAX_TREES = 10;
+var trees = [];
+var activeTreeId = null;
+function cloneNodes(nodes){ return JSON.parse(JSON.stringify(nodes)); }
+function activeRecord(){
+  for (var i=0;i<trees.length;i++) if (trees[i].id===activeTreeId) return trees[i];
+  return null;
+}
+function syncActiveRecord(){
+  var rec = activeRecord(); if (!rec) return;
+  rec.title = state.title;
+  rec.nodes = cloneNodes(state.nodes);
+  rec.selectedId = state.selectedId;
+}
+function loadRecordIntoState(rec){
+  state = { title: rec.title, nodes: cloneNodes(rec.nodes), selectedId: rec.selectedId };
+  if (!nodeById(state.selectedId)) state.selectedId = rootNode().id;
+}
+function persistMeta(){
+  if (!dbReady) return;
+  var id = activeTreeId;
+  saveChain = saveChain.then(function(){
+    return idbRequest(DB_META, "readwrite", function(store){ return store.put(id, "activeTreeId"); })
+      .then(function(){ lsWriteSnapshot(); })
+      .catch(function(){ lsWriteSnapshot(); });
+  });
+}
+function switchTree(id){
+  if (id === activeTreeId) return;
+  var rec = null;
+  trees.forEach(function(t){ if (t.id===id) rec = t; });
+  if (!rec) return;
+  syncActiveRecord();
+  activeTreeId = id;
+  loadRecordIntoState(rec);
+  undoStack = []; redoStack = [];
+  render(); fitView(); persistMeta();
+}
+function addTree(newState, persist){
+  if (trees.length >= MAX_TREES){
+    toast("ツリーは最大" + MAX_TREES + "つまでです。不要なツリーを削除してください");
+    return null;
+  }
+  syncActiveRecord();
+  var rec = { id: uid(), title: newState.title, nodes: cloneNodes(newState.nodes),
+              selectedId: newState.selectedId, updatedAt: new Date().toISOString(), persisted: false };
+  trees.push(rec);
+  activeTreeId = rec.id;
+  state = newState;
+  undoStack = []; redoStack = [];
+  render(); fitView();
+  if (persist){ scheduleAutosave(); setTimeout(flushAutosave, 60); }
+  return rec;
+}
+/* Opening a template, sample or imported JSON never erases the
+   current tree: it becomes a new tree in the list, so no
+   confirmation dialog is needed. Only when the list is full
+   (MAX_TREES) do we ask, because then the current tree would
+   have to be replaced. The untouched first-visit sample is the
+   one exception: it is swapped in place instead of piling up
+   an unedited sample next to the tree the user actually chose. */
+function openAsNewTree(newState, opts){
+  var onlyUntouched = trees.length === 1 && !trees[0].persisted && !userHasEdited;
+  if (onlyUntouched){
+    state = newState;
+    syncActiveRecord();
+    undoStack = []; redoStack = [];
+    render(); fitView();
+    if (opts.persist){ scheduleAutosave(); setTimeout(flushAutosave, 60); }
+    toast(opts.message);
+  } else if (trees.length < MAX_TREES){
+    if (addTree(newState, opts.persist)) toast(opts.newMessage || opts.message);
+  } else {
+    confirmReplace(opts.confirmTitle,
+      "ツリーが上限（" + MAX_TREES + "つ）に達しているため、今のツリーが" + opts.replaceWhat + "に置き換わります",
+      function(){ replaceTree(newState, opts.replaceMessage || opts.message); });
+  }
+}
+function createBlankTree(){
+  var rec = addTree(buildTree("新しいツリー", "中心の問いを書く"), false);
+  if (rec) toast("新しいツリーを作成しました。編集すると自動保存されます");
+}
+function duplicateTree(id){
+  if (trees.length >= MAX_TREES){
+    toast("ツリーは最大" + MAX_TREES + "つまでです。不要なツリーを削除してください");
+    return;
+  }
+  syncActiveRecord();
+  var src = null;
+  trees.forEach(function(t){ if (t.id===id) src = t; });
+  if (!src) return;
+  var copyState = { title: (src.title + " のコピー").slice(0,80),
+                    nodes: cloneNodes(src.nodes), selectedId: src.selectedId };
+  if (addTree(copyState, true)) toast("ツリーを複製しました");
+}
+function deleteTree(id){
+  var rec = null;
+  trees.forEach(function(t){ if (t.id===id) rec = t; });
+  if (!rec) return;
+  var title = id === activeTreeId ? state.title : rec.title;
+  openConfirm("ツリーを削除しますか",
+    "「" + title + "」を一覧から削除します。自動保存データからも消え、元に戻せません",
+    "削除する", function(){
+      var wasActive = id === activeTreeId;
+      trees = trees.filter(function(t){ return t.id !== id; });
+      if (wasActive){
+        if (trees.length){
+          activeTreeId = trees[0].id;
+          loadRecordIntoState(trees[0]);
+        } else {
+          var fresh = buildTree("新しいツリー", "中心の問いを書く");
+          var nr = { id: uid(), title: fresh.title, nodes: cloneNodes(fresh.nodes),
+                     selectedId: fresh.selectedId, updatedAt: new Date().toISOString(), persisted:false };
+          trees.push(nr); activeTreeId = nr.id; state = fresh;
+        }
+        undoStack = []; redoStack = [];
+      }
+      if (rec.persisted){
+        // Remove from both storages, queued behind in-flight saves
+        // so a pending save cannot write the tree back.
+        saveChain = saveChain.then(function(){
+          return idbRequest(DB_TREES, "readwrite", function(store){ return store.delete(id); })
+            .then(function(){
+              return idbRequest(DB_META, "readwrite", function(store){
+                return store.put(activeTreeId, "activeTreeId");
+              });
+            })
+            .then(function(){ lsWriteSnapshot(); })
+            .catch(function(){ lsWriteSnapshot(); });
+        });
+      }
+      render(); fitView();
+      toast("ツリーを削除しました");
+    }, true);
+}
+function fmtDate(iso){
+  var d = new Date(iso);
+  if (isNaN(d)) return "";
+  return (d.getMonth()+1) + "/" + d.getDate() + " " +
+    String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+/* Renaming from the tree list: the title turns into an input in
+   place (Enter or 保存 to confirm, Esc or キャンセル to discard,
+   leaving the field also confirms). Works for the open tree and
+   for any other tree in the list without switching to it. */
+var renamingTreeId = null;
+function startRenameTree(id){
+  renamingTreeId = id;
+  renderTreeList();
+  var input = $("treeList").querySelector("[data-rename-input]");
+  if (input){ input.focus(); input.select(); }
+}
+function cancelRenameTree(){
+  renamingTreeId = null;
+  renderTreeList();
+}
+function persistRenamedTree(rec){
+  rec.updatedAt = new Date().toISOString();
+  var data = { version: 2, id: rec.id, title: rec.title, updatedAt: rec.updatedAt,
+               selectedId: rec.selectedId, nodes: cloneNodes(rec.nodes) };
+  setSaveStatus("自動保存中…");
+  saveChain = saveChain.then(function(){
+    return persistTreeRecord(data, rec.id, false);
+  }).then(function(){
+    rec.persisted = true;
+    saveWarned = false;
+    renderTreeList();
+    setSaveStatus("自動保存済み");
+  }).catch(function(err){
+    var detail = err && err.name ? "（" + err.name + "）" : "";
+    setSaveStatus("自動保存できませんでした" + detail + "。JSONを書き出して保存してください", true);
+    toast("自動保存できませんでした。JSONを書き出して保存してください");
+  });
+}
+function commitRenameTree(id, rawValue){
+  if (renamingTreeId !== id) return;
+  renamingTreeId = null;
+  var rec = null;
+  trees.forEach(function(t){ if (t.id === id) rec = t; });
+  if (!rec){ renderTreeList(); return; }
+  var isActive = id === activeTreeId;
+  var current = isActive ? state.title : rec.title;
+  var next = String(rawValue || "").trim().slice(0, 80) || "無題のツリー";
+  if (next === current){ renderTreeList(); return; }
+  if (isActive){
+    undoStack.push(snapshot());
+    if (undoStack.length > 80) undoStack.shift();
+    redoStack = [];
+    state.title = next;
+    syncActiveRecord();
+    renderToolbar();
+    renderTreeList();
+    scheduleAutosave();
+    setTimeout(flushAutosave, 60);
+  } else {
+    userHasEdited = true;
+    rec.title = next;
+    renderTreeList();
+    persistRenamedTree(rec);
+  }
+  toast("タイトルを「" + next + "」に変更しました");
+}
+function renderTreeList(){
+  var list = $("treeList"); if (!list) return;
+  $("treeCount").textContent = trees.length + " / " + MAX_TREES;
+  $("btnNewTree").disabled = trees.length >= MAX_TREES;
+  $("btnNewTree").title = trees.length >= MAX_TREES
+    ? "ツリーは最大" + MAX_TREES + "つまでです" : "新しいツリーを作成";
+  // A re-render (e.g. an autosave finishing) must not wipe out a
+  // title being typed in the list, so carry the draft over.
+  var prevInput = list.querySelector("[data-rename-input]");
+  var draft = prevInput && renamingTreeId ? prevInput.value : null;
+  var draftFocused = !!(prevInput && document.activeElement === prevInput);
+  var draftStart = null, draftEnd = null;
+  if (prevInput){
+    try { draftStart = prevInput.selectionStart; draftEnd = prevInput.selectionEnd; } catch (err) {}
+  }
+  list.innerHTML = trees.map(function(t){
+    var isActive = t.id === activeTreeId;
+    var isRenaming = t.id === renamingTreeId;
+    var title = isActive ? state.title : t.title;
+    var count = isActive ? state.nodes.length : t.nodes.length;
+    var titleHtml = isRenaming
+      ? '<input class="tree-item-title-input" type="text" maxlength="80" data-rename-input="' + t.id + '"'
+        + ' value="' + esc(title) + '" aria-label="ツリーのタイトル" placeholder="ツリーのタイトル">'
+      : '<span class="tree-item-title" title="ダブルクリックでもタイトルを変更できます">'
+        + esc(title || "無題のツリー") + "</span>";
+    var actionsHtml = isRenaming
+      ? '<button type="button" data-rename-save="' + t.id + '">保存</button>'
+        + '<button type="button" data-rename-cancel="' + t.id + '">キャンセル</button>'
+      : '<button type="button" data-rename="' + t.id + '">名前を変更</button>'
+        + '<button type="button" data-dup="' + t.id + '">複製</button>'
+        + '<button type="button" class="del" data-del-tree="' + t.id + '">削除</button>';
+    return '<div class="tree-item' + (isActive ? " active" : "") + '" data-tree="' + t.id + '" role="button" tabindex="0"'
+      + ' aria-current="' + isActive + '" aria-label="' + esc(title) + 'を開く">'
+      + titleHtml
+      + '<span class="tree-item-meta"><span>' + count + " ノード</span><span>" + fmtDate(t.updatedAt) + "</span>"
+      + (t.persisted ? "" : '<span class="unsaved-badge">未保存</span>') + "</span>"
+      + '<span class="tree-item-actions">' + actionsHtml + "</span></div>";
+  }).join("");
+  list.querySelectorAll("[data-tree]").forEach(function(el){
+    el.addEventListener("click", function(e){
+      if (e.target.closest("button, input")) return;
+      switchTree(el.getAttribute("data-tree"));
+    });
+    el.addEventListener("dblclick", function(e){
+      if (e.target.closest("button, input")) return;
+      startRenameTree(el.getAttribute("data-tree"));
+    });
+    el.addEventListener("keydown", function(e){
+      if (e.target.closest("button, input")) return;
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); switchTree(el.getAttribute("data-tree")); }
+    });
+  });
+  list.querySelectorAll("[data-rename]").forEach(function(btn){
+    btn.addEventListener("click", function(){ startRenameTree(btn.getAttribute("data-rename")); });
+  });
+  list.querySelectorAll("[data-dup]").forEach(function(btn){
+    btn.addEventListener("click", function(){ duplicateTree(btn.getAttribute("data-dup")); });
+  });
+  list.querySelectorAll("[data-del-tree]").forEach(function(btn){
+    btn.addEventListener("click", function(){ deleteTree(btn.getAttribute("data-del-tree")); });
+  });
+  var input = list.querySelector("[data-rename-input]");
+  if (input){
+    var renameId = input.getAttribute("data-rename-input");
+    if (draft !== null){
+      input.value = draft;
+      if (draftFocused){
+        input.focus();
+        if (draftStart !== null){
+          try { input.setSelectionRange(draftStart, draftEnd); } catch (err) {}
+        }
+      }
+    }
+    input.addEventListener("keydown", function(e){
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter"){ e.preventDefault(); commitRenameTree(renameId, input.value); }
+      else if (e.key === "Escape"){ e.preventDefault(); cancelRenameTree(); }
+    });
+    input.addEventListener("blur", function(){
+      // Only a real focus loss confirms; being removed by a
+      // re-render (draft carried over above) must not.
+      if (input.isConnected) commitRenameTree(renameId, input.value);
+    });
+    list.querySelectorAll("[data-rename-save], [data-rename-cancel]").forEach(function(btn){
+      // Keep focus in the input until the click lands, so the
+      // blur-confirm above cannot fire before キャンセル.
+      btn.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    });
+    var saveBtn = list.querySelector("[data-rename-save]");
+    if (saveBtn) saveBtn.addEventListener("click", function(){ commitRenameTree(renameId, input.value); });
+    var cancelBtn = list.querySelector("[data-rename-cancel]");
+    if (cancelBtn) cancelBtn.addEventListener("click", cancelRenameTree);
+  }
+}
+
+/* ================= SE samples (three layers each) =================
+   Kept small on purpose: with four layers and 30+ nodes, fitting the
+   whole tree on screen shrank the text until it was unreadable.
+   Three layers and 10-13 nodes fit at a readable size, and short
+   leaf labels keep each node to one line so the tree stays compact. */
+function meceOk(memo){ return { noGaps:true, noOverlap:true, memo:memo || "" }; }
+function meceTodo(memo){ return { noGaps:false, noOverlap:false, memo:memo || "" }; }
+var SAMPLES = {
+  why: function(){ return buildTree("本番障害の原因分析",
+    ["決済APIがタイムアウトした", [
+      ["DBの応答が遅くなった", [
+        "検索にインデックスがない",
+        "接続プールが枯渇した"
+      ], meceTodo("DB以外のボトルネックがないか確認する")],
+      ["リトライが集中した", [
+        "間隔なく再送していた",
+        "切り離す仕組みがなかった"
+      ], meceOk("クライアント側の再送仕様を確認済み")],
+      ["検知と復旧が遅れた", [
+        "アラート基準が高すぎた",
+        "切り戻し基準が曖昧だった"
+      ], meceOk()]
+    ], meceTodo("発生と、検知・復旧の遅れで漏れがないか確認する")]); },
+  decision: function(){ return buildTree("新しいサービスのDB選定",
+    ["どのDBを採用するか", [
+      ["PostgreSQL", [
+        "メリット：運用知見が多い",
+        "デメリット：接続数が課題",
+        "リスク：水平分割は自前"
+      ], meceOk()],
+      ["MySQL", [
+        "メリット：経験者がいる",
+        "デメリット：集計が苦手",
+        "リスク：文字コードに注意"
+      ], meceOk()],
+      ["MongoDB", [
+        "メリット：変更に強い",
+        "デメリット：結合が苦手",
+        "リスク：整合性に注意"
+      ], meceTodo("整合性が必要な処理の範囲を洗い出す")]
+    ], meceTodo("将来のデータ量も含めて比べる")]); },
+  plan: function(){ return buildTree("通知機能の要件分解",
+    ["通知機能をリリースする", [
+      ["課題", [
+        "重要な更新に気づけない",
+        "確認作業と対応漏れが多い"
+      ], meceOk()],
+      ["ターゲット", [
+        "毎日使う運用担当者",
+        "外出先で確認する管理者"
+      ], meceOk()],
+      ["解決策", [
+        "アプリ内通知と未読バッジ",
+        "重要度で分けるメール通知"
+      ], meceTodo("課題と解決策が対応しているか確認する")],
+      ["実現方法", [
+        "既存のジョブ基盤を流用",
+        "一部ユーザーから段階公開"
+      ], meceOk()]
+    ], meceTodo("課題・ターゲット・解決策・実現方法の対応を確認する")]); }
+};
+
+/* ================= landing / app switching ================= */
+function enterApp(){
+  $("landing").hidden = true;
+  $("appView").hidden = false;
+  document.body.classList.add("app-mode");
+  render();
+  requestAnimationFrame(fitView);
+}
+function showLanding(){
+  $("appView").hidden = true;
+  $("landing").hidden = false;
+  document.body.classList.remove("app-mode");
+  window.scrollTo(0, 0);
+}
+function openSample(key){
+  var make = SAMPLES[key]; if (!make) return;
+  enterApp();
+  openAsNewTree(make(), {
+    persist: true,
+    message: "サンプルを開きました。そのまま書き換えられます",
+    newMessage: "サンプルを新しいツリーとして開きました",
+    confirmTitle: "サンプルを開きますか",
+    replaceWhat: "サンプル"
+  });
+}
+document.querySelectorAll("[data-enter-app]").forEach(function(btn){
+  btn.addEventListener("click", enterApp);
+});
+document.querySelectorAll("[data-sample]").forEach(function(btn){
+  btn.addEventListener("click", function(){ openSample(btn.getAttribute("data-sample")); });
+});
+$("btnHome").addEventListener("click", showLanding);
+$("btnNewTree").addEventListener("click", createBlankTree);
+
+/* ================= hero animation: two trees, in turn =================
+   One sparse logical tree at a time. First it grows horizontally,
+   left to right; once fully grown it fades away, and a second tree
+   grows from the bottom-right toward the upper-left and fades in
+   its turn. The two alternate. A few thought words sit on nodes,
+   and faint particles drift throughout so the fade never leaves a
+   dead frame. No interaction is needed. */
+(function(){
+  var canvas = $("forestCanvas");
+  var ticker = $("tickerTrack");
+  if (ticker){
+    var words = ["Root Cause","Priority","Validation","Outline","Key Issue","Why?","Hypothesis","MECE","Options","Risk","Challenge","Solution"];
+    var seq = words.map(function(w){ return "<span>" + w + "</span><span aria-hidden=\"true\">·</span>"; }).join("");
+    ticker.innerHTML = seq + seq;
+  }
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, scenes = [[], []], roots = [], particles = [], startAt = null;
+  var PHASE = 7200, FADE_START = 5800, FADE_DUR = 1200;
+  function rng(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function buildForest(){
+    scenes = [[], []];
+    roots = [];
+    var mobile = W < 900;
+    var unit = Math.min(W * 1.15, H * 1.55);
+    // The left-to-right trunk runs at the height of the copy, so
+    // its root starts just right of the 思考の森 line (the text
+    // plus its rule). The junction sits right of centre so the
+    // fan clears the title and uses the space toward the right
+    // edge instead of leaving it empty; on narrower widths the
+    // shift is capped so the branch tips keep a margin and never
+    // clip, and it never moves left of its old centred position.
+    var innerLeft = Math.max(0, (W - 1280) / 2) +
+                    Math.min(84, Math.max(20, W * 0.06));
+    var jpFont = Math.min(38, Math.max(24, W * 0.034));
+    var copyRight = innerLeft + jpFont * 4.9 + 16 + Math.min(180, W * 0.28);
+    var rootX = Math.min(W * 0.44, copyRight + 28);
+    var fanExtent = unit * 0.40;
+    var junctionX = Math.max(W * 0.5,
+                             Math.min(W * 0.58, W - fanExtent - 72));
+    // Scene 0 grows left to right; scene 1 grows from the
+    // bottom-right corner toward the upper-left. On mobile both
+    // run wider and fainter, behind the text shade, with a
+    // narrower fan so they stay clear of the copy.
+    var configs = mobile ? [
+      { x: W * 0.09, y: 0.64, angle: 0, scale: 1.7, spread: 0.42,
+        lengths: [0.075, 0.135, 0.115, 0.095], seed: 7101,
+        labels: ["Root Cause", "Hypothesis", "Validation"],
+        labelAt: [0, 2, 5], labelSide: 1 },
+      { x: W * 0.92, y: 0.92, angle: -2.44, scale: 1.45, spread: 0.38,
+        lengths: [0.085, 0.155, 0.13, 0.105], seed: 9203,
+        labels: ["Key Issue", "MECE", "Priority"],
+        labelAt: [0, 3, 5], labelSide: -1 }
+    ] : [
+      { x: rootX, y: 0.51, angle: 0, scale: 1.12, spread: 0.58,
+        lengths: [(junctionX - rootX) / (unit * 1.12), 0.135, 0.115, 0.095], seed: 7101,
+        step0: 1140, trunkDur: 1250,
+        labels: ["Root Cause", "Hypothesis", "Validation"],
+        labelAt: [0, 2, 5], labelSide: 1 },
+      { x: W * 0.94, y: 0.90, angle: -2.44, scale: 1.15, spread: 0.52,
+        lengths: [0.085, 0.155, 0.13, 0.105], seed: 9203,
+        labels: ["Key Issue", "MECE", "Priority"],
+        labelAt: [0, 3, 5], labelSide: -1 }
+    ];
+    configs.forEach(function(cfg, sceneIdx){
+      var rand = rng(cfg.seed);
+      var rootY = cfg.y * H;
+      roots.push({ x: cfg.x, y: rootY });
+      var depth2 = [];
+      (function grow(x, y, angle, depth, birth){
+        var len = cfg.lengths[depth] * unit * cfg.scale * (0.96 + rand() * 0.08);
+        var x2 = x + Math.cos(angle) * len;
+        var y2 = y + Math.sin(angle) * len;
+        var bend = (rand() - 0.5) * len * 0.14;
+        var mx = (x + x2) / 2 + Math.cos(angle + Math.PI / 2) * bend;
+        var my = (y + y2) / 2 + Math.sin(angle + Math.PI / 2) * bend;
+        var branch = { x: x, y: y, mx: mx, my: my, x2: x2, y2: y2,
+                       depth: depth, birth: birth,
+                       dur: depth === 0 && cfg.trunkDur ? cfg.trunkDur : 860 + rand() * 220,
+                       alpha: mobile ? 0.55 : 1,
+                       label: null, labelSide: cfg.labelSide,
+                       amber: depth >= 2 && rand() < 0.10,
+                       travel: depth >= 1 && rand() < 0.16,
+                       phase: rand() * Math.PI * 2 };
+        scenes[sceneIdx].push(branch);
+        if (depth === 2) depth2.push(branch);
+        if (depth >= 3) return;
+        var kids = depth === 0 ? 3 : 2;
+        for (var i = 0; i < kids; i++){
+          var spread = kids === 3 ? (i - 1) * cfg.spread
+                       : (i === 0 ? -1 : 1) * cfg.spread * (depth === 1 ? 0.58 : 0.48);
+          spread += (rand() - 0.5) * 0.05;
+          // Bend back toward the main direction so the fan stays
+          // open and ordered instead of tangling.
+          var nextAngle = cfg.angle + (angle + spread - cfg.angle) * 0.82;
+          grow(x2, y2, nextAngle, depth + 1,
+               birth + (depth === 0 && cfg.step0 ? cfg.step0 : 670) + rand() * 160);
+        }
+      })(cfg.x, rootY, cfg.angle, 0, 0);
+      // Three labels per tree, on fixed well-separated nodes,
+      // desktop only so they never crowd the mobile copy.
+      if (!mobile){
+        cfg.labelAt.forEach(function(idx, i){
+          if (depth2[idx]) depth2[idx].label = cfg.labels[i];
+        });
+      }
+    });
+    var prand = rng(1234);
+    particles = [];
+    for (var i = 0; i < 12; i++){
+      particles.push({ x: prand() * W, y: prand() * H, r: 0.6 + prand() * 0.8,
+                       vy: -(0.05 + prand() * 0.14),
+                       phase: prand() * Math.PI * 2 });
+    }
+  }
+  function resize(){
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, rect.width); H = Math.max(420, rect.height);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildForest();
+    if (reduced) draw(4300);
+  }
+  function curvePoint(b, t){
+    var u = 1 - t;
+    return { x: u*u*b.x + 2*u*t*b.mx + t*t*b.x2,
+             y: u*u*b.y + 2*u*t*b.my + t*t*b.y2 };
+  }
+  function draw(elapsed){
+    ctx.clearRect(0, 0, W, H);
+    var now = elapsed / 1000;
+    var cycle = ((elapsed % (PHASE * 2)) + PHASE * 2) % (PHASE * 2);
+    var sceneIdx = cycle < PHASE ? 0 : 1;
+    var phaseTime = cycle % PHASE;
+    var sceneAlpha = 1;
+    if (phaseTime > FADE_START){
+      sceneAlpha = Math.max(0, 1 - (phaseTime - FADE_START) / FADE_DUR);
+      sceneAlpha = sceneAlpha * sceneAlpha * (3 - 2 * sceneAlpha);
+    }
+    // drifting particles (kept through the fade between trees)
+    particles.forEach(function(p){
+      var px = p.x + Math.sin(now * 0.4 + p.phase) * 16;
+      var py = ((p.y + p.vy * elapsed * 0.06) % H + H) % H;
+      var tw = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.7 + p.phase));
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(168,204,255," + (0.13 * tw).toFixed(3) + ")";
+      ctx.fill();
+    });
+    if (sceneAlpha <= 0) return;
+    // root node
+    var root = roots[sceneIdx];
+    var rootA = sceneAlpha * Math.min(1, phaseTime / 300);
+    ctx.beginPath();
+    ctx.arc(root.x, root.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(168,204,255," + (0.07 * rootA).toFixed(3) + ")";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(root.x, root.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(220,235,255," + (0.9 * rootA).toFixed(3) + ")";
+    ctx.fill();
+    // branches of the current tree
+    scenes[sceneIdx].forEach(function(b){
+      var t = (phaseTime - b.birth) / b.dur;
+      if (t <= 0) return;
+      t = Math.min(1, t);
+      var ease = 1 - Math.pow(1 - t, 3);
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      var steps = 18;
+      for (var i = 1; i <= steps; i++){
+        var pt = curvePoint(b, ease * i / steps);
+        ctx.lineTo(pt.x, pt.y);
+      }
+      var a = (0.62 - b.depth * 0.07) * b.alpha * sceneAlpha;
+      ctx.strokeStyle = "rgba(125,180,255," + Math.max(0.02, a).toFixed(3) + ")";
+      ctx.lineWidth = Math.max(0.95, 3.0 - b.depth * 0.48);
+      ctx.lineCap = "round";
+      ctx.stroke();
+      if (t >= 1){
+        var pulse = 0.88 + 0.12 * Math.sin(now * 0.9 + b.phase);
+        var r = Math.max(1.7, 3.6 - b.depth * 0.55) * pulse;
+        if (b.depth <= 1){
+          ctx.beginPath();
+          ctx.arc(b.x2, b.y2, r + 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(168,204,255," + (0.06 * b.alpha * sceneAlpha).toFixed(3) + ")";
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(b.x2, b.y2, r, 0, Math.PI * 2);
+        ctx.fillStyle = b.amber
+          ? "rgba(242,200,121," + (0.85 * b.alpha * sceneAlpha).toFixed(3) + ")"
+          : "rgba(205,228,255," + (0.85 * b.alpha * sceneAlpha).toFixed(3) + ")";
+        ctx.fill();
+        if (b.label){
+          var labelT = Math.min(1, Math.max(0,
+            (phaseTime - b.birth - b.dur - 100) / 480));
+          if (labelT > 0){
+            ctx.font = '600 11.5px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif';
+            ctx.textAlign = b.labelSide > 0 ? "left" : "right";
+            ctx.fillStyle = "rgba(220,235,255," + (0.62 * labelT * sceneAlpha).toFixed(3) + ")";
+            ctx.fillText(b.label, b.x2 + 10 * b.labelSide, b.y2 - 10);
+            ctx.textAlign = "left";
+          }
+        }
+        // a thought travelling along the branch (a few only)
+        if (b.travel){
+          var travel = ((phaseTime * 0.00010) + b.phase / 6.28) % 1;
+          var tp = curvePoint(b, travel);
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255," + (0.4 * b.alpha * sceneAlpha).toFixed(3) + ")";
+          ctx.fill();
+        }
+      }
+    });
+  }
+  function frame(ts){
+    // Start part-grown so the first tree is already extending
+    // on arrival, then it finishes, fades, and the second tree
+    // takes its turn.
+    if (startAt === null) startAt = ts - 1800;
+    if (!$("landing").hidden && !document.hidden) draw(ts - startAt);
+    requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  if (!reduced) requestAnimationFrame(frame);
+})();
+
+
+/* ================= wiring ================= */
+$("btnNew").addEventListener("click", function(){
+  openAsNewTree(TEMPLATES[3].make(), {
+    persist: false,
+    message: "新しいツリーを作成しました。編集すると自動保存されます",
+    replaceMessage: "新しいツリーを作成しました",
+    confirmTitle: "新規作成しますか",
+    replaceWhat: "空白のツリー"
+  });
+});
+$("btnTemplate").addEventListener("click", openTemplates);
+$("btnSample").addEventListener("click", openSamples);
+$("btnUndo").addEventListener("click", undo);
+$("btnRedo").addEventListener("click", redo);
+$("btnZoomIn").addEventListener("click", function(){ setZoom(view.zoom * 1.2); });
+$("btnZoomOut").addEventListener("click", function(){ setZoom(view.zoom / 1.2); });
+$("btnFit").addEventListener("click", fitView);
+$("btnPng").addEventListener("click", function(){ openImageExport(); });
+$("btnJsonSave").addEventListener("click", exportJson);
+$("btnHelp").addEventListener("click", openHelp);
+$("btnMece").addEventListener("click", function(){
+  var list = meceUnresolved();
+  if (!list.length) return;
+  var n = list[meceCycle % list.length];
+  meceCycle += 1;
+  select(n.id, true);
+});
+$("btnAddChild").addEventListener("click", function(){ addChild(state.selectedId); });
+$("btnAddSibling").addEventListener("click", function(){ addSibling(state.selectedId); });
+$("btnMoveUp").addEventListener("click", function(){ moveSibling(state.selectedId, -1); });
+$("btnMoveDown").addEventListener("click", function(){ moveSibling(state.selectedId, 1); });
+$("btnPromote").addEventListener("click", function(){ promote(state.selectedId); });
+$("btnCollapse").addEventListener("click", function(){ toggleCollapse(state.selectedId); });
+$("btnDelete").addEventListener("click", function(){ deleteNode(state.selectedId); });
+$("btnJsonExport").addEventListener("click", exportJson);
+$("btnJsonImport").addEventListener("click", function(){ $("fileInput").click(); });
+$("btnDeleteSaved").addEventListener("click", function(){
+  openConfirm("保存データを削除しますか",
+    "このブラウザに自動保存された全てのツリーを削除し、画面上のツリーも消して空白のツリーに戻します。元に戻せません",
+    "削除する", deleteSavedData, true);
+});
+$("fileInput").addEventListener("change", function(e){
+  if (e.target.files[0]) importJson(e.target.files[0]);
+  e.target.value = "";
+});
+
+var titleBefore = null;
+$("treeTitle").addEventListener("focus", function(){ titleBefore = snapshot(); });
+$("treeTitle").addEventListener("input", function(e){
+  state.title = e.target.value;
+  renderTreeList();
+  scheduleAutosave();
+});
+$("treeTitle").addEventListener("blur", function(){
+  var trimmed = state.title.trim() || "無題のツリー";
+  if (trimmed !== state.title){
+    state.title = trimmed;
+    $("treeTitle").value = state.title;
+    renderTreeList();
+    scheduleAutosave();
+  }
+  if (titleBefore && titleBefore !== snapshot()){ undoStack.push(titleBefore); redoStack = []; renderToolbar(); }
+  titleBefore = null;
+});
+var textBefore = null;
+$("nodeText").addEventListener("focus", function(){ textBefore = snapshot(); });
+$("nodeText").addEventListener("input", function(e){
+  var n = selected(); if (!n) return;
+  n.text = e.target.value;
+  scheduleAutosave();
+  computeLayout(); render();
+  // render() keeps focus because activeElement is the textarea; restore caret end state is native
+});
+$("nodeText").addEventListener("blur", function(){
+  var n = selected();
+  if (n && !n.text.trim()){ n.text = "（無題）"; scheduleAutosave(); render(); }
+  if (textBefore && textBefore !== snapshot()){ undoStack.push(textBefore); redoStack = []; renderToolbar(); }
+  textBefore = null;
+});
+
+window.addEventListener("resize", function(){ /* keep view; user can fit */ });
+trees = [{ id: uid(), title: state.title, nodes: cloneNodes(state.nodes),
+           selectedId: state.selectedId, updatedAt: new Date().toISOString(), persisted: false }];
+activeTreeId = trees[0].id;
+render();
+loadSavedTree();
+</script>
+</body>
+</html>
