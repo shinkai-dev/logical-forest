@@ -217,6 +217,20 @@ kbd{
 .export-preview .pv-line{left:72px;top:45px;width:32px;height:2px;border-radius:2px;background:#7d97bd}
 .export-preview.navy .pv-line{background:#8fb0d9}
 @media (max-width:520px){.export-options{grid-template-columns:1fr}}
+/* ---------- PC-only notice (narrow screens) ---------- */
+body.pc-only-open{overflow:hidden}
+.pc-only-back{z-index:130}
+.pc-only-modal{width:min(420px,100%);text-align:center;padding:30px 26px 24px}
+.pc-only-icon{
+  width:56px;height:56px;margin:0 auto 16px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent);
+}
+.pc-only-icon svg{width:30px;height:30px}
+.pc-only-modal h2{font-size:21px}
+.pc-only-modal p{margin-bottom:0;line-height:1.8}
+.pc-only-modal .modal-actions{justify-content:center}
+.pc-only-modal .btn{min-width:148px;min-height:44px;justify-content:center;font-size:15px}
 .toast{
   position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:120;
   background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;
@@ -635,6 +649,18 @@ body.app-mode{overflow:hidden}
 
 <div class="modal-back" id="modalBack" hidden>
   <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+<div class="modal-back pc-only-back" id="pcOnlyBack" hidden>
+  <div class="modal pc-only-modal" role="alertdialog" aria-modal="true" aria-labelledby="pcOnlyTitle" aria-describedby="pcOnlyDesc">
+    <div class="pc-only-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
+    </div>
+    <h2 id="pcOnlyTitle">PC専用サービスです</h2>
+    <p id="pcOnlyDesc">画面が狭いため、ツリーを十分に表示・操作できません。<br>PCのブラウザで開いてください。</p>
+    <div class="modal-actions">
+      <button class="btn primary" id="pcOnlyClose" type="button">閉じる</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2386,12 +2412,53 @@ var SAMPLES = {
 };
 
 /* ================= landing / app switching ================= */
+/* The tree canvas needs a wide screen: on a phone-width viewport
+   the sidebar, canvas, and panel cannot be shown or operated, so
+   say so in a dialog instead of presenting a broken app. The
+   landing page itself stays readable after closing it, but
+   entering the app is blocked while the screen is narrow.
+   900px matches the existing breakpoint where the app layout
+   collapses. Widening the window past it dismisses the dialog. */
+var pcOnlyQuery = window.matchMedia ? window.matchMedia("(max-width: 900px)") : null;
+function isNarrowScreen(){ return !!(pcOnlyQuery && pcOnlyQuery.matches); }
+function showPcOnly(){
+  $("pcOnlyBack").hidden = false;
+  document.body.classList.add("pc-only-open");
+  $("pcOnlyClose").focus({ preventScroll: true });
+}
+function hidePcOnly(){
+  $("pcOnlyBack").hidden = true;
+  document.body.classList.remove("pc-only-open");
+}
+function closePcOnly(){
+  hidePcOnly();
+  /* Narrowed while the app was open: fall back to the landing
+     page rather than leaving the unusable app on screen. */
+  if (!$("appView").hidden) showLanding();
+}
+$("pcOnlyClose").addEventListener("click", closePcOnly);
+$("pcOnlyBack").addEventListener("pointerdown", function(e){
+  if (e.target === $("pcOnlyBack")) closePcOnly();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !$("pcOnlyBack").hidden) closePcOnly();
+});
+if (pcOnlyQuery){
+  var onPcOnlyChange = function(e){
+    if (e.matches) showPcOnly(); else hidePcOnly();
+  };
+  if (pcOnlyQuery.addEventListener) pcOnlyQuery.addEventListener("change", onPcOnlyChange);
+  else if (pcOnlyQuery.addListener) pcOnlyQuery.addListener(onPcOnlyChange);
+  if (isNarrowScreen()) showPcOnly();
+}
 function enterApp(){
+  if (isNarrowScreen()){ showPcOnly(); return false; }
   $("landing").hidden = true;
   $("appView").hidden = false;
   document.body.classList.add("app-mode");
   render();
   requestAnimationFrame(fitView);
+  return true;
 }
 function showLanding(){
   $("appView").hidden = true;
@@ -2401,7 +2468,7 @@ function showLanding(){
 }
 function openSample(key){
   var make = SAMPLES[key]; if (!make) return;
-  enterApp();
+  if (!enterApp()) return;
   openAsNewTree(make(), {
     persist: true,
     message: "サンプルを開きました。そのまま書き換えられます",
